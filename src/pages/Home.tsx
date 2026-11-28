@@ -118,7 +118,7 @@ function Home() {
               muted
               loop
               playsInline
-              poster="https://images.unsplash.com/photo-1438032005730-c779502df39b?w=2000"
+              poster="/images/interiorigreja2.jpeg"
             >
               <source
                 src="/videos/hero-paroquia.mp4"
