@@ -494,7 +494,7 @@ export default function Noticias() {
               )}
 
               {totalPaginas <= 1 && noticiasFiltradas.length > 0 && (
-                <p className="mt-10 text-center text-sm text-gray-500">
+                <p className="mt-10 pt-6 text-center text-sm text-gray-500">
                   {noticiasFiltradas.length}{' '}
                   {noticiasFiltradas.length === 1
                     ? 'notícia publicada'
