@@ -595,7 +595,7 @@ function PageContent({ page }: { page: string }) {
 
   if (page === 'contato') {
     const endereco =
-      'R. Wh-8, 1-99 - Parque Verde, Belém - PA, 66633-630'
+      'Rua Bragança, 103A - Parque Verde, Belém - PA, 66633-630'
 
     const mapa =
       'https://www.google.com/maps/place/Par%C3%B3quia+Santa+Luzia+do+Bom+Futuro/@-1.3688296,-48.4396789,18.75z/data=!4m6!3m5!1s0x92a461d4cfdc3283:0x262032cb7b7118ec!8m2!3d-1.368678!4d-48.4394465!16s%2Fg%2F11bzzzcm1m'

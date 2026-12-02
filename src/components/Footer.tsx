@@ -34,7 +34,7 @@ function BrandIcon({
 
 export default function Footer() {
   const endereco =
-    'R. Wh-8, 1-99 - Parque Verde, Belém - PA, 66633-630'
+    'Rua Bragança, 103A - Parque Verde, Belém - PA'
 
   return (
     <footer className="footer">

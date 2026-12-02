@@ -515,7 +515,7 @@ function Home() {
                 <strong>Nosso endereço</strong>
 
                 <p>
-                  R. Wh-8, 1-99 - Parque Verde,
+                  Rua Bragança, 103A - Parque Verde,
                   Belém - PA, 66633-630
                 </p>
               </div>

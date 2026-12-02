@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import {
   Heart,
@@ -8,6 +9,10 @@ import {
   Loader2,
   QrCode,
   Gift,
+  CalendarDays,
+  MapPin,
+  Users,
+  CircleHelp,
 } from 'lucide-react'
 import * as QRCode from 'qrcode'
 
@@ -43,10 +48,7 @@ function calcularCRC16(texto: string) {
   return crc.toString(16).toUpperCase().padStart(4, '0')
 }
 
-function gerarCodigoPix(
-  chave: string,
-  beneficiario: string
-) {
+function gerarCodigoPix(chave: string, beneficiario: string) {
   const nomeBeneficiario = beneficiario
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -79,6 +81,43 @@ function gerarCodigoPix(
   return `${payloadComCRC}${crc}`
 }
 
+const perguntasDizimo = [
+  {
+    numero: '01',
+    pergunta: 'Como funciona a Pastoral do Dízimo?',
+    resposta:
+      'A Pastoral do Dízimo funciona através de plantões nas missas, realizados pelos agentes da pastoral.',
+    icone: Users,
+  },
+  {
+    numero: '02',
+    pergunta: 'Qual é a função dos agentes da Pastoral do Dízimo?',
+    resposta:
+      'Acolher e orientar os dizimistas em relação à contribuição com o dízimo, realizar o cadastro dos dizimistas e fazer a arrecadação do dízimo no final das missas.',
+    icone: HandHeart,
+  },
+  {
+    numero: '03',
+    pergunta: 'Onde devo levar o dízimo?',
+    resposta:
+      'Nos plantões das missas, na secretaria da paróquia ou através do PIX da paróquia.',
+    icone: MapPin,
+  },
+  {
+    numero: '04',
+    pergunta: 'Quando devo contribuir com o dízimo?',
+    resposta: 'Mensalmente.',
+    icone: CalendarDays,
+  },
+  {
+    numero: '05',
+    pergunta: 'Qual o valor que devo contribuir com o dízimo?',
+    resposta:
+      'Embora a palavra dízimo tenha o significado de 10%, a pessoa fica livre para definir o valor do seu dízimo conforme o impulso do seu coração. Ou seja, o dizimista deve sentir-se livre diante de Deus para fazer sua contribuição.',
+    icone: Heart,
+  },
+]
+
 export default function Doacoes() {
   const [configuracao, setConfiguracao] =
     useState<ConfiguracaoDoacoes | null>(null)
@@ -108,8 +147,8 @@ export default function Doacoes() {
 
   const pixDisponivel = Boolean(
     configuracao?.pix_ativo &&
-    configuracao.chave_pix?.trim() &&
-    configuracao.beneficiario_pix?.trim()
+      configuracao.chave_pix?.trim() &&
+      configuracao.beneficiario_pix?.trim()
   )
 
   useEffect(() => {
@@ -248,11 +287,11 @@ export default function Doacoes() {
           <div className="grid items-center gap-12 md:grid-cols-2">
             <div>
               <span className="mb-4 block text-xs font-bold uppercase tracking-[0.25em] text-[#9b7842]">
-                Um gesto de amor
+                Uma expressão de fé
               </span>
 
               <h2 className="mb-6 text-3xl font-semibold leading-tight text-[#173d2b] md:text-4xl">
-                Partilhar também é uma forma de evangelizar.
+                O dízimo é um gesto de gratidão e partilha.
               </h2>
 
               <p className="whitespace-pre-line leading-relaxed text-gray-600">
@@ -267,13 +306,13 @@ export default function Doacoes() {
                 </div>
 
                 <h3 className="mb-4 text-2xl font-semibold">
-                  Uma comunidade que se constrói com amor.
+                  Seja um dizimista!
                 </h3>
 
                 <p className="leading-relaxed text-white/75">
-                  Sua participação contribui para a manutenção da igreja,
-                  das atividades pastorais, das ações evangelizadoras
-                  e dos trabalhos de caridade.
+                  Sua contribuição ajuda a fortalecer a vida da comunidade,
+                  apoiar as atividades pastorais e manter viva a missão
+                  evangelizadora da nossa paróquia.
                 </p>
 
                 <div className="mt-8 h-px bg-white/15" />
@@ -286,6 +325,136 @@ export default function Doacoes() {
 
               <div className="absolute -bottom-5 -right-5 -z-10 h-full w-full rounded-3xl border border-[#d9c58a]/50" />
             </div>
+          </div>
+        </section>
+
+        <section className="border-y border-[#e9e2d2] bg-white px-6 py-16 md:py-24">
+          <div className="mx-auto max-w-5xl">
+            <div className="mb-12 text-center">
+              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#d9c58a]/20 text-[#9b7842]">
+                <Users size={27} />
+              </div>
+
+              <span className="mb-3 block text-xs font-bold uppercase tracking-[0.25em] text-[#9b7842]">
+                Pastoral do Dízimo
+              </span>
+
+              <h2 className="text-3xl font-semibold text-[#173d2b] md:text-4xl">
+                Uma pastoral de acolhimento e orientação
+              </h2>
+
+              <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-gray-600">
+                Conheça o trabalho dos agentes da Pastoral do Dízimo e
+                saiba como participar dessa missão de fé e partilha.
+              </p>
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="rounded-3xl border border-[#e9e2d2] bg-[#fffdf8] p-7">
+                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#173d2b]/10 text-[#173d2b]">
+                  <Church size={25} />
+                </div>
+
+                <h3 className="mb-3 text-xl font-semibold text-[#173d2b]">
+                  Como funciona?
+                </h3>
+
+                <p className="leading-relaxed text-gray-600">
+                  A Pastoral do Dízimo realiza plantões durante as missas,
+                  por meio de seus agentes, que estão disponíveis para
+                  acolher e orientar os dizimistas.
+                </p>
+              </div>
+
+              <div className="rounded-3xl border border-[#e9e2d2] bg-[#fffdf8] p-7">
+                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#173d2b]/10 text-[#173d2b]">
+                  <HandHeart size={25} />
+                </div>
+
+                <h3 className="mb-3 text-xl font-semibold text-[#173d2b]">
+                  O papel dos agentes
+                </h3>
+
+                <p className="leading-relaxed text-gray-600">
+                  Os agentes acolhem e orientam os dizimistas sobre a
+                  contribuição, realizam cadastros e fazem a arrecadação
+                  do dízimo ao final das missas.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-5xl px-6 py-16 md:py-24">
+          <div className="mb-12 text-center">
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#d9c58a]/20 text-[#9b7842]">
+              <CircleHelp size={28} />
+            </div>
+
+            <span className="mb-3 block text-xs font-bold uppercase tracking-[0.25em] text-[#9b7842]">
+              Tire suas dúvidas
+            </span>
+
+            <h2 className="text-3xl font-semibold text-[#173d2b] md:text-4xl">
+              Instruções sobre o dízimo
+            </h2>
+
+            <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-gray-600">
+              Reunimos as principais orientações da Pastoral do Dízimo
+              para ajudar você a participar dessa caminhada.
+            </p>
+          </div>
+
+          <div className="space-y-5">
+            {perguntasDizimo.map((item) => {
+              const Icone = item.icone
+
+              return (
+                <article
+                  key={item.numero}
+                  className="rounded-2xl border border-[#e9e2d2] bg-white p-6 shadow-sm transition hover:shadow-md md:p-8"
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#173d2b] text-[#d9c58a]">
+                      <Icone size={22} />
+                    </div>
+
+                    <div className="min-w-0">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#9b7842]">
+                        Pergunta {item.numero}
+                      </span>
+
+                      <h3 className="mt-1 text-lg font-semibold leading-snug text-[#173d2b] md:text-xl">
+                        {item.pergunta}
+                      </h3>
+
+                      <div className="my-4 h-px w-full bg-[#e9e2d2]" />
+
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#9b7842]">
+                        Resposta
+                      </span>
+
+                      <p className="mt-2 leading-relaxed text-gray-600">
+                        {item.resposta}
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+
+          <div className="mt-10 rounded-3xl bg-[#173d2b] px-7 py-10 text-center text-white md:px-12">
+            <Heart size={32} className="mx-auto mb-5 text-[#d9c58a]" />
+
+            <h3 className="text-2xl font-semibold md:text-3xl">
+              Seja um dizimista!
+            </h3>
+
+            <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-white/80">
+              Participe da vida da nossa comunidade. Sua contribuição,
+              feita com liberdade e fé, é um gesto de amor e gratidão a Deus.
+            </p>
           </div>
         </section>
 
@@ -323,7 +492,7 @@ export default function Doacoes() {
               </h2>
 
               <p className="mt-4 text-gray-600">
-                Sua ajuda é muito importante para continuarmos nossa missão.
+                Você pode contribuir com o dízimo através do PIX da paróquia.
               </p>
             </div>
 
@@ -442,7 +611,9 @@ export default function Doacoes() {
                   className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#173d2b] px-5 py-3 font-semibold text-[#173d2b] transition hover:bg-[#173d2b] hover:text-white"
                 >
                   {copiadoCodigo ? <Check size={19} /> : <Copy size={19} />}
-                  {copiadoCodigo ? 'Pix Copia e Cola copiado!' : 'Copiar Pix Copia e Cola'}
+                  {copiadoCodigo
+                    ? 'Pix Copia e Cola copiado!'
+                    : 'Copiar Pix Copia e Cola'}
                 </button>
 
                 <p className="mt-6 text-center text-sm leading-relaxed text-gray-500">
@@ -457,13 +628,14 @@ export default function Doacoes() {
                 </div>
 
                 <h3 className="mb-3 text-xl font-semibold text-[#173d2b]">
-                  Em breve, novas formas de contribuição
+                  Contribuição pelo PIX
                 </h3>
 
                 <p className="mx-auto max-w-lg leading-relaxed text-gray-600">
-                  Estamos preparando este espaço para disponibilizar
-                  informações seguras e práticas para sua contribuição.
-                  Agradecemos sua generosidade e compreensão.
+                  As informações para contribuição pelo PIX estarão
+                  disponíveis em breve. Você também pode realizar sua
+                  contribuição nos plantões das missas ou na secretaria
+                  da paróquia.
                 </p>
               </div>
             )}
