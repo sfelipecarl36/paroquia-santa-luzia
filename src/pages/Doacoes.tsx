@@ -48,7 +48,34 @@ function calcularCRC16(texto: string) {
   return crc.toString(16).toUpperCase().padStart(4, '0')
 }
 
-function gerarCodigoPix(chave: string, beneficiario: string) {
+
+function gerarCodigoPix(
+  chave: string,
+  beneficiario: string,
+  tipoChave: string
+) {
+  const tipo = tipoChave.toLowerCase().trim()
+
+  let chaveFormatada = chave.trim()
+
+  if (
+    tipo.includes('celular') ||
+    tipo.includes('telefone') ||
+    tipo.includes('fone')
+  ) {
+    const numeros = chave.replace(/\D/g, '')
+
+    if (numeros.length === 11) {
+      chaveFormatada = `+55${numeros}`
+    } else if (numeros.length === 13 && numeros.startsWith('55')) {
+      chaveFormatada = `+${numeros}`
+    } else if (chave.startsWith('+55')) {
+      chaveFormatada = `+${numeros}`
+    } else {
+      throw new Error('A chave de celular deve conter DDD e número válido.')
+    }
+  }
+
   const nomeBeneficiario = beneficiario
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -57,16 +84,21 @@ function gerarCodigoPix(chave: string, beneficiario: string) {
     .trim()
     .slice(0, 25)
 
+  if (!nomeBeneficiario) {
+    throw new Error('Nome do beneficiário inválido.')
+  }
+
   const cidade = 'BELEM'
 
   const identificacaoPix =
     campoPix('00', 'BR.GOV.BCB.PIX') +
-    campoPix('01', chave.trim())
+    campoPix('01', chaveFormatada)
 
   const dadosAdicionais = campoPix('05', '***')
 
   const payload =
     campoPix('00', '01') +
+    campoPix('01', '12') +
     campoPix('26', identificacaoPix) +
     campoPix('52', '0000') +
     campoPix('53', '986') +
@@ -80,6 +112,7 @@ function gerarCodigoPix(chave: string, beneficiario: string) {
 
   return `${payloadComCRC}${crc}`
 }
+
 
 const perguntasDizimo = [
   {
@@ -147,8 +180,8 @@ export default function Doacoes() {
 
   const pixDisponivel = Boolean(
     configuracao?.pix_ativo &&
-      configuracao.chave_pix?.trim() &&
-      configuracao.beneficiario_pix?.trim()
+    configuracao.chave_pix?.trim() &&
+    configuracao.beneficiario_pix?.trim()
   )
 
   useEffect(() => {
@@ -169,7 +202,8 @@ export default function Doacoes() {
       try {
         const codigo = gerarCodigoPix(
           configuracao.chave_pix,
-          configuracao.beneficiario_pix
+          configuracao.beneficiario_pix,
+          configuracao.tipo_chave_pix || ''
         )
 
         const imagem = await QRCode.toDataURL(codigo, {
@@ -231,7 +265,8 @@ export default function Doacoes() {
     try {
       const codigo = gerarCodigoPix(
         configuracao.chave_pix,
-        configuracao.beneficiario_pix
+        configuracao.beneficiario_pix,
+        configuracao.tipo_chave_pix || ''
       )
 
       await navigator.clipboard.writeText(codigo)
