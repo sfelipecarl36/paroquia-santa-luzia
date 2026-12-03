@@ -66,7 +66,11 @@ function Home() {
         const noticias = await listarNoticias()
 
         const publicadas = noticias
-          .filter((noticia) => noticia.status === 'publicada')
+          .filter(
+            (noticia) =>
+              noticia.status === 'publicada' &&
+              noticia.destaque === true
+          )
           .sort((a, b) => {
             const dataA = new Date(a.publicada_em || a.created_at).getTime()
             const dataB = new Date(b.publicada_em || b.created_at).getTime()
