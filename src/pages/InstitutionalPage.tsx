@@ -233,6 +233,46 @@ function ParoquiaContent() {
         </div>
       </section>
 
+      <section className="relative isolate overflow-hidden bg-[#102d21] px-6 py-20 text-white md:py-28">
+        <div className="pointer-events-none absolute inset-0 opacity-30" style={{ backgroundImage: 'radial-gradient(circle at 75% 45%, rgba(217,197,138,0.28), transparent 28%), radial-gradient(circle at 20% 20%, rgba(49,91,64,0.8), transparent 35%)' }} />
+        <div className="pointer-events-none absolute inset-0 opacity-[0.08]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px)', backgroundSize: '42px 42px' }} />
+
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-[0.9fr_1.1fr] md:gap-16">
+          <div className="order-2 max-w-xl md:order-1">
+            <span className="text-xs font-bold uppercase tracking-[0.28em] text-[#d9c58a]">Presença e missão pastoral</span>
+            <h2 className="mt-5 text-3xl font-semibold leading-tight md:text-5xl">
+              Caminhando com o nosso <span className="font-serif italic text-[#e8d8a8]">pastor.</span>
+            </h2>
+            <p className="mt-6 leading-8 text-white/75">
+              A missão de conduzir uma comunidade é vivida na escuta, no acolhimento e no serviço. Em comunhão com toda a paróquia, nosso pároco acompanha a caminhada de fé e incentiva cada pessoa a participar da vida e da missão da Igreja.
+            </p>
+            <div className="mt-8 flex items-center gap-4 border-l-2 border-[#d9c58a] pl-5">
+              <Cross className="shrink-0 text-[#d9c58a]" size={25} />
+              <p className="font-serif text-lg italic text-white/90">“Apascentai o rebanho de Deus que vos foi confiado.”</p>
+            </div>
+            <p className="mt-3 pl-11 text-xs uppercase tracking-wider text-white/45">1 Pedro 5,2</p>
+          </div>
+
+          <div className="relative order-1 mx-auto flex min-h-[390px] w-full max-w-[520px] items-end justify-center md:order-2 md:min-h-[540px]">
+            <div className="absolute left-1/2 top-1/2 h-[290px] w-[290px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#d9c58a]/30 shadow-[0_0_70px_rgba(217,197,138,0.16)] md:h-[390px] md:w-[390px]" />
+            <div className="absolute left-1/2 top-1/2 h-[245px] w-[245px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-white/20 md:h-[335px] md:w-[335px]" />
+            <div className="absolute bottom-8 left-1/2 h-16 w-[75%] -translate-x-1/2 rounded-full bg-[#d9c58a]/20 blur-2xl" />
+            <div className="absolute left-[16%] top-[18%] h-2 w-2 rounded-full bg-[#e8d8a8] shadow-[0_0_18px_5px_rgba(232,216,168,0.55)]" />
+            <div className="absolute right-[13%] top-[35%] h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_15px_4px_rgba(255,255,255,0.45)]" />
+            <div className="absolute bottom-[24%] right-[18%] h-2 w-2 rounded-full bg-[#d9c58a] shadow-[0_0_18px_5px_rgba(217,197,138,0.5)]" />
+            <img
+              src="/images/padre.png"
+              alt="Pároco da Paróquia Santa Luzia do Bom Futuro"
+              onError={(event) => { event.currentTarget.style.visibility = 'hidden' }}
+              className="relative z-10 max-h-[430px] w-auto max-w-full object-contain object-bottom drop-shadow-[0_0_28px_rgba(217,197,138,0.18)] md:max-h-[540px]"
+            />
+            <div className="absolute bottom-5 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#d9c58a]/35 bg-[#173d2b]/80 px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#e8d8a8] backdrop-blur-md">
+              Pároco: Pe. Francisco Valter Lopes
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="px-6 py-20 md:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-14 md:grid-cols-2">
           <div className="relative overflow-hidden rounded-[2rem] bg-[#173d2b] p-10 text-white md:p-14">
@@ -301,32 +341,85 @@ function ParoquiaContent() {
         </div>
       </section>
 
-      <section className="border-y border-[#e9e2d2] bg-white px-6 py-16 md:py-20">
-        <div className="mx-auto max-w-5xl">
-          <div className="rounded-3xl border border-[#e9e2d2] bg-[#fffdf8] p-8 text-center md:p-14">
-            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#d9c58a]/20 text-[#9b7842]">
-              <BookOpen size={30} />
+      <section className="relative overflow-hidden border-y border-[#e9e2d2] bg-white px-6 py-20 md:py-28">
+        <div className="pointer-events-none absolute -left-32 top-20 h-80 w-80 rounded-full bg-[#d9c58a]/10 blur-3xl" />
+        <div className="relative mx-auto max-w-6xl">
+          <div className="mx-auto mb-14 max-w-3xl text-center">
+            <span className="mb-4 block text-xs font-bold uppercase tracking-[0.25em] text-[#9b7842]">
+              Nossa caminhada de fé
+            </span>
+            <h2 className="text-3xl font-semibold leading-tight text-[#173d2b] md:text-5xl">
+              Uma história construída <span className="font-serif italic text-[#9b7842]">em comunidade.</span>
+            </h2>
+            <p className="mt-6 leading-relaxed text-gray-600 md:text-lg">
+              A Paróquia Santa Luzia do Bom Futuro, parte da Região Episcopal Coração Eucarístico de Jesus da Arquidiocese de Belém, nasceu do desejo de cultivar uma Igreja próxima, viva e acolhedora para o povo de Deus no bairro Cabanagem, em Belém (PA). Mais do que um espaço físico, somos uma família de comunidades reunida para escutar a Palavra, celebrar os sacramentos e responder aos desafios pastorais do nosso tempo.
+            </p>
+          </div>
+
+          <div className="relative mx-auto grid max-w-5xl gap-6 md:grid-cols-2">
+            <div className="relative overflow-hidden rounded-3xl bg-[#173d2b] p-8 text-white shadow-lg md:p-10">
+              <div className="absolute -right-10 -top-10 h-44 w-44 rounded-full border border-white/10" />
+              <div className="relative">
+                <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#d9c58a]">25 de março de 2014</span>
+                <h3 className="mt-4 text-2xl font-semibold">Criação da paróquia</h3>
+                <p className="mt-4 text-sm leading-7 text-white/80">
+                  O decreto de criação foi assinado na Solenidade da Anunciação do Senhor pelo Arcebispo Metropolitano de Belém, Dom Alberto Taveira Corrêa, com lavratura do Chanceler da Arquidiocese, Pe. Jaime Barbosa Sidonio. Uma data que recorda a entrega e a abertura ao chamado de Deus.
+                </p>
+              </div>
             </div>
 
-            <span className="mb-4 block text-xs font-bold uppercase tracking-[0.25em] text-[#9b7842]">
-              Nossa caminhada
-            </span>
+            <div className="relative overflow-hidden rounded-3xl border border-[#e9e2d2] bg-[#fffdf8] p-8 shadow-sm md:p-10">
+              <div className="absolute -right-10 -top-10 h-44 w-44 rounded-full border border-[#d9c58a]/40" />
+              <div className="relative">
+                <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#9b7842]">30 de março de 2014 · 17h</span>
+                <h3 className="mt-4 text-2xl font-semibold text-[#173d2b]">Instalação oficial</h3>
+                <p className="mt-4 text-sm leading-7 text-gray-600">
+                  A paróquia foi oficialmente instalada em celebração eucarística presidida por Dom Alberto, na igreja da comunidade que lhe dá nome. Na ocasião, Pe. Valdir Gomes da Silva assumiu como primeiro pároco, na presença de sacerdotes, diáconos, religiosos, consagrados, pastorais, movimentos e fiéis.
+                </p>
+              </div>
+            </div>
+          </div>
 
-            <h2 className="mb-5 text-3xl font-semibold text-[#173d2b]">
-              Uma história que continua sendo construída.
-            </h2>
+          <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1fr]">
+            <div className="rounded-3xl border border-[#e9e2d2] bg-[#fffdf8] p-8 md:p-10">
+              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#d9c58a]/20 text-[#9b7842]">
+                <Users size={28} />
+              </div>
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#9b7842]">Raízes e comunidades</span>
+              <h3 className="mt-3 text-2xl font-semibold text-[#173d2b]">Uma família de comunidades</h3>
+              <p className="mt-4 leading-7 text-gray-600">
+                Nossa história brotou do desmembramento das Paróquias Santa Edwiges e Natividade de Nosso Senhor Jesus Cristo, reunindo forças evangelizadoras para servir ainda melhor às famílias locais.
+              </p>
+              <ul className="mt-6 space-y-3">
+                {[
+                  'Comunidade São Francisco',
+                  'Comunidade Nossa Senhora de Nazaré',
+                  'Áreas de Evangelização nos Condomínios Boulevard e Green Ville, ambos na Avenida Augusto Montenegro',
+                ].map((comunidade) => (
+                  <li key={comunidade} className="flex items-start gap-3 text-sm leading-6 text-[#315b40]">
+                    <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#9b7842]" />
+                    {comunidade}
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-            <p className="mx-auto max-w-2xl leading-relaxed text-gray-600">
-              Toda comunidade tem uma trajetória marcada por pessoas,
-              encontros, celebrações e experiências de fé. Este espaço
-              será dedicado a registrar a história da Paróquia Santa
-              Luzia do Bom Futuro, sua origem e os momentos importantes
-              de sua caminhada.
-            </p>
+            <div className="rounded-3xl bg-[#edf3ed] p-8 md:p-10">
+              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[#315b40] shadow-sm">
+                <MapPin size={28} />
+              </div>
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#9b7842]">Território paroquial</span>
+              <h3 className="mt-3 text-2xl font-semibold text-[#173d2b]">Uma missão presente no território</h3>
+              <p className="mt-4 text-sm leading-7 text-gray-600">
+                Nosso território paroquial tem início na Rua Dom Pedro com a Avenida Brasil, segue pela Avenida Independência até a Avenida Augusto Montenegro — pelo lado esquerdo até a Alameda São Jorge, próximo ao Condomínio Green Ville — e continua pela Alameda Mar até o ponto de partida, fazendo divisa com as Paróquias Santa Edwiges e Natividade de Nosso Senhor Jesus Cristo.
+              </p>
+            </div>
+          </div>
 
-            <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-[#9b7842]">
-              O conteúdo histórico oficial será acrescentado assim
-              que as informações forem reunidas junto à comunidade.
+          <div className="mt-10 flex flex-col items-center justify-center gap-3 text-center">
+            <div className="h-px w-20 bg-[#d9c58a]" />
+            <p className="max-w-2xl font-serif text-lg italic leading-relaxed text-[#315b40] md:text-xl">
+              Desde 2014, seguimos caminhando juntos, anunciando o Evangelho e construindo uma Igreja próxima, viva e acolhedora.
             </p>
           </div>
         </div>
