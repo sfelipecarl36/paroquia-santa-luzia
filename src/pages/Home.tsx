@@ -167,8 +167,8 @@ function Home() {
         <section className="welcome-section" id="paroquia">
           <div className="welcome-image">
             <img
-              src="/images/interiorigreja.jpg"
-              alt="Interior de uma igreja"
+              src="/images/fachada.jpg"
+              alt="Fachada de uma igreja"
             />
 
             <div className="image-caption">
@@ -206,6 +206,61 @@ function Home() {
             </Link>
           </div>
         </section>
+
+
+        {/* NOSSO PÁROCO */}
+        <section className="relative overflow-hidden bg-[#173d2b] px-6 py-16 md:py-20">
+          <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full border border-[#d9c58a]/20" />
+          <div className="absolute -right-12 -top-12 h-56 w-56 rounded-full border border-[#d9c58a]/15" />
+
+          <div className="relative mx-auto grid max-w-5xl items-center gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
+            <div className="relative mx-auto flex w-full max-w-[320px] items-end justify-center">
+              <div className="absolute bottom-5 h-64 w-64 rounded-full bg-[#d9c58a]/10 blur-3xl" />
+
+              <div className="absolute bottom-4 h-64 w-64 rounded-full border border-[#d9c58a]/30" />
+
+              <img
+                src="/images/padre.png"
+                alt="Pároco da Paróquia Santa Luzia do Bom Futuro"
+                loading="lazy"
+                className="relative z-10 max-h-[360px] w-full object-contain object-bottom drop-shadow-[0_12px_25px_rgba(0,0,0,0.25)]"
+              />
+            </div>
+
+            <div className="text-center md:text-left">
+              <span className="text-xs font-bold uppercase tracking-[0.3em] text-[#d9c58a]">
+                NOSSA COMUNIDADE
+              </span>
+
+              <h2 className="mt-4 text-4xl font-semibold leading-tight text-white md:text-5xl">
+                Nosso <em className="font-serif font-normal text-[#d9c58a]">pároco.</em>
+              </h2>
+
+              <div className="mt-5 h-1 w-16 rounded-full bg-[#d9c58a] mx-auto md:mx-0" />
+
+              <p className="mt-6 pt-6 text-base leading-8 text-white/80">
+                À frente de nossa comunidade, nosso pároco exerce sua missão
+                de conduzir, acolher e orientar os fiéis na caminhada de fé,
+                fortalecendo a evangelização e a comunhão entre as comunidades.
+              </p>
+
+              <p className="mt-4 text-sm leading-7 text-white/65 pb-4">
+                Que Deus ilumine sua missão e fortaleça diariamente seu
+                serviço à Igreja e ao povo de Deus.
+              </p>
+
+
+              <Link
+                to="/paroquia"
+                style={{ color: '#d9c58a' }}
+                className="!inline-flex items-center gap-2 rounded-full border border-[#d9c58a]/60 bg-[#d9c58a]/[0.08] px-7 py-3.5 !text-[#d9c58a] text-sm font-semibold transition-all duration-300 hover:!border-[#d9c58a] hover:!bg-[#d9c58a] hover:!text-[#173d2b] hover:shadow-lg">
+                Conheça nossa paróquia
+                <ArrowRight size={17} />
+              </Link>
+            </div>
+          </div>
+        </section>
+
 
         {/* MISSAS */}
         <section className="mass-section" id="missas">
@@ -496,7 +551,7 @@ function Home() {
           </Link>
         </section>
 
-        
+
         {/* LOCALIZAÇÃO */}
         <section className="location-section" id="contato">
           <div className="location-content">
