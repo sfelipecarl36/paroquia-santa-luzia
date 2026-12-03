@@ -759,7 +759,7 @@ function PageContent({ page }: { page: string }) {
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
-              {pastorais.map((pastoral, index) => (
+              {pastorais.map((pastoral) => (
                 <article
                   key={pastoral.nome}
                   className="group relative overflow-hidden rounded-3xl border border-[#e9e2d2] bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg md:p-9"
