@@ -15,7 +15,11 @@ import {
   Cross,
   Sun,
   MessageCircle,
-  ExternalLink
+  ExternalLink,
+  Clock,
+  Sunrise,
+  Sunset,
+  Info,
 } from 'lucide-react'
 
 import {
@@ -123,7 +127,7 @@ function ParoquiaContent() {
             </p>
 
             <Link
-              style={{color:'white'}}
+              style={{ color: 'white' }}
               to="/missas"
               className="mt-9 inline-flex items-center gap-3 rounded-full bg-[#173d2b] px-7 py-4 text-sm font-semibold text-white transition hover:bg-[#315b40]"
             >
@@ -523,150 +527,420 @@ function PageContent({ page }: { page: string }) {
   }
 
 
+
   if (page === 'pastorais') {
+    const pastorais = [
+      {
+        nome: 'Pastoral do Dízimo',
+        categoria: 'Partilha e corresponsabilidade',
+        icone: <Heart size={25} />,
+        perspectiva:
+          'A Pastoral do Dízimo tem como missão conscientizar os fiéis sobre a importância da partilha como um ato de fé, gratidão e corresponsabilidade pela manutenção da Igreja. Por meio da acolhida e do diálogo, a equipe trabalha para mostrar que o dízimo vai além de uma contribuição financeira, sendo um instrumento vital que sustenta as dimensões religiosa, missionária e social da comunidade paroquial.',
+        atuacao:
+          'Os agentes atuam no acolhimento dos dizimistas antes e depois das celebrações, na atualização de cadastros, na prestação de contas transparente e na realização de campanhas de sensibilização.',
+        participacao:
+          'Quem deseja ingressar nessa pastoral encontra um ambiente fraterno, ideal para pessoas comunicativas, organizadas e que desejam servir à Igreja promovendo a cultura da generosidade.',
+      },
+      {
+        nome: 'Pastoral da Catequese',
+        categoria: 'Iniciação à vida cristã',
+        icone: <BookOpen size={25} />,
+        perspectiva:
+          'A Pastoral da Catequese é responsável pela iniciação à vida cristã, preparando crianças, jovens e adultos para receberem os sacramentos da Eucaristia e da Crisma, além de aprofundar o conhecimento sobre a Palavra de Deus e a doutrina católica. O objetivo principal é formar discípulos missionários, ajudando cada catequizando a construir uma relação pessoal e duradoura com Jesus Cristo e com a comunidade.',
+        atuacao:
+          'Os catequistas conduzem encontros semanais dinâmicos, participam de formações contínuas e acompanham as famílias durante todo o processo de amadurecimento na fé.',
+        participacao:
+          'Para fazer parte dessa missão, basta ter amor pela evangelização, disposição para estudar e testemunhar o Evangelho, caminhando junto aos que estão dando os primeiros passos na vida eclesial.',
+      },
+      {
+        nome: 'Pastoral do Batismo',
+        categoria: 'Acolhida e sacramentos',
+        icone: <Church size={25} />,
+        perspectiva:
+          'A Pastoral do Batismo acolhe as famílias que desejam iniciar seus filhos na fé cristã por meio do primeiro sacramento da Igreja. Sua função é despertar nos pais e padrinhos a consciência da responsabilidade espiritual que assumem ao educar a criança nos caminhos do Evangelho, integrando-a à família de Deus.',
+        atuacao:
+          'Na prática, os agentes realizam encontros de preparação (cursos de batismo), organizam a documentação necessária e auxiliam o celebrante durante o rito litúrgico na igreja.',
+        participacao:
+          'É uma pastoral acolhedora e missionária, aberta a casais e leigos que gostam de receber bem as pessoas e transmitir a alegria do nascimento para a vida nova em Cristo.',
+      },
+      {
+        nome: 'Pastoral da Guarda',
+        categoria: 'Acolhimento e organização',
+        icone: <Users size={25} />,
+        perspectiva:
+          'A Pastoral da Guarda dedica-se a zelar pela ordem, segurança e bem-estar de todos os fiéis que frequentam as celebrações, eventos e festas da paróquia. Inspirados pelo espírito de serviço e vigilância fraterna, seus membros garantem que o ambiente da igreja seja sempre tranquilo, organizado e propício à oração e ao encontro com Deus.',
+        atuacao:
+          'Durante as missas e grandes solenidades, a equipe atua na orientação do fluxo de pessoas, no cuidado com o patrimônio da comunidade e no apoio imediato a idosos, crianças ou qualquer pessoa que necessite de auxílio.',
+        participacao:
+          'Podem participar homens e mulheres dispostos a doar seu tempo com atenção, cordialidade e senso de responsabilidade pelo próximo.',
+      },
+      {
+        nome: 'Grupo de Evangelização Anunciação',
+        categoria: 'Oração e anúncio do Evangelho',
+        icone: <Sun size={25} />,
+        perspectiva:
+          'O Grupo de Evangelização Anunciação tem como carisma levar a Boa Nova de Jesus Cristo de forma viva e acolhedora, promovendo o encontro pessoal com Deus por meio da oração, do louvor e da partilha da Palavra. O grupo busca reavivar a fé dos paroquianos e alcançar aqueles que estão afastados da vida comunitária.',
+        atuacao:
+          'Suas atividades envolvem reuniões semanais de oração, pregações, momentos de espiritualidade e ações missionárias dentro e fora da paróquia.',
+        participacao:
+          'É um espaço aberto a jovens e adultos que desejam aprofundar sua experiência espiritual, desenvolver seus carismas e trabalhar ativamente no anúncio do Evangelho.',
+      },
+      {
+        nome: 'EESA — Escola de Evangelização Santo André',
+        categoria: 'Formação de evangelizadores',
+        icone: <BookOpen size={25} />,
+        perspectiva:
+          'A Escola de Evangelização Santo André (EESA) é um projeto internacional de nova evangelização que tem como missão formar evangelizadores capacitados para anunciar Jesus Cristo com fervor, novos métodos e novas expressões. Inspirada no apóstolo Santo André — que teve a iniciativa de levar seu irmão Pedro até Jesus —, a escola busca despertar nos batizados o compromisso missionário e o amor profundo pela Palavra de Deus.',
+        atuacao:
+          'Por meio de cursos dinâmicos, vivenciais e fundamentados na doutrina da Igreja, a EESA oferece uma formação sistemática que transforma a vida espiritual dos participantes e os prepara para atuar em diversas frentes da paróquia.',
+        participacao:
+          'Qualquer paroquiano que deseje ter um encontro vivo com Deus, aprofundar sua fé e aprender de forma prática como evangelizar pode participar dos cursos e integrar essa missão.',
+      },
+      {
+        nome: 'Apostolado da Oração',
+        categoria: 'Rede Mundial de Oração do Papa',
+        icone: <Heart size={25} />,
+        perspectiva:
+          'O Apostolado da Oração é um movimento tradicional da Igreja que tem como missão cultivar a devoção ao Sagrado Coração de Jesus e rezar pelas intenções do Papa e pelas necessidades da humanidade. Seus membros oferecem diariamente suas vidas, trabalhos e orações em reparação e intercessão pela Igreja e pelo mundo.',
+        atuacao:
+          'A atuação do grupo inclui a participação fiel na missa da primeira sexta-feira de cada mês, a recitação do terço, a visita a doentes e o apoio espiritual constante à paróquia.',
+        participacao:
+          'Pessoas de todas as idades — especialmente aquelas que possuem forte inclinação para a vida contemplativa e de intercessão — são muito bem-vindas para integrar essa corrente de fé.',
+      },
+      {
+        nome: 'Terço dos Homens',
+        categoria: 'Devoção mariana e fraternidade',
+        icone: <Users size={25} />,
+        perspectiva:
+          'O Terço dos Homens é um movimento que reúne homens de todas as idades para rezar o Santo Terço, fortalecendo a espiritualidade masculina e o papel do homem como pilar de fé na família e na sociedade. Através da devoção a Nossa Senhora, o grupo busca aproximar os homens de Deus e da vida sacramental da Igreja.',
+        atuacao:
+          'Os encontros acontecem semanalmente na paróquia, em um clima simples, fraterno e acolhedor, onde a oração se une à reflexão da Palavra e à partilha de experiências de vida.',
+        participacao:
+          'Não é necessário ter conhecimento prévio; basta o desejo de rezar, fortalecer a fé e caminhar junto a outros irmãos na Igreja.',
+      },
+      {
+        nome: 'MESCE',
+        categoria: 'Ministros Extraordinários da Sagrada Comunhão Eucarística',
+        icone: <Cross size={25} />,
+        perspectiva:
+          'Os Ministros Extraordinários da Sagrada Comunhão Eucarística (MESCE) têm a nobre função de auxiliar o sacerdote na distribuição da Eucaristia durante as missas e levar o Corpo de Cristo aos enfermos e idosos impossibilitados de ir à igreja. É um ministério de profundo amor e reverência ao Santíssimo Sacramento.',
+        atuacao:
+          'Além do serviço no altar, os ministros realizam visitas periódicas às residências e hospitais, levando conforto espiritual, oração e a comunhão aos que sofrem.',
+        participacao:
+          'Os membros são convidados pelo pároco e passam por uma formação litúrgica e espiritual específica, sendo um serviço indicado para leigos comprometidos e com sólida vida de fé.',
+      },
+      {
+        nome: 'Servidores do Altar',
+        categoria: 'Serviço e amor à liturgia',
+        icone: <Church size={25} />,
+        perspectiva:
+          'O grupo dos Servidores do Altar é formado por crianças, adolescentes e jovens que auxiliam o sacerdote nas celebrações litúrgicas, servindo ao altar com zelo, disciplina e alegria. Essa pastoral desperta desde cedo o amor pela Eucaristia, o respeito pelo sagrado e o espírito de serviço na casa de Deus.',
+        atuacao:
+          'Durante as missas, os coroinhas cuidam dos objetos litúrgicos, auxiliam no ofertório, conduzem o turíbulo e a cruz processional, ajudando para que a liturgia transcorra com beleza e organização.',
+        participacao:
+          'Para participar, basta que a criança ou jovem tenha interesse em servir ao altar, contar com o apoio dos pais e participar dos encontros de formação.',
+      },
+      {
+        nome: 'Pastoral da Liturgia',
+        categoria: 'Celebração e vida sacramental',
+        icone: <BookOpen size={25} />,
+        perspectiva:
+          'A Pastoral da Liturgia é responsável por preparar, organizar e animar as celebrações da paróquia, garantindo que cada missa ou rito seja vivido com profundidade, beleza e fiel observância às normas da Igreja. Seu propósito é ajudar a assembleia a participar ativamente do mistério celebrado, favorecendo o encontro com Deus.',
+        atuacao:
+          'A equipe atua na escala de leitores, na preparação dos comentários, na ornamentação do espaço celebrativo e na coordenação dos momentos da missa, sempre em sintonia com o calendário litúrgico.',
+        participacao:
+          'Pessoas que gostam de ler bem, têm sensibilidade para a espiritualidade e desejam servir na organização das celebrações têm espaço garantido nessa pastoral.',
+      },
+      {
+        nome: 'Pastoral da Música',
+        categoria: 'Música, oração e liturgia',
+        icone: <Sun size={25} />,
+        perspectiva:
+          'A Pastoral da Música coloca os dons musicais a serviço da evangelização e da liturgia. Por meio do canto e da música, ajuda a assembleia a rezar, participar das celebrações e viver com mais profundidade os mistérios da fé.',
+        atuacao:
+          'Sua missão envolve a preparação dos cantos litúrgicos, a organização dos serviços musicais nas celebrações e o cuidado com a harmonia entre música, tempo litúrgico e momentos da Santa Missa.',
+        participacao:
+          'Pessoas que gostam de cantar, tocar instrumentos ou colaborar na organização musical podem encontrar nesse serviço uma oportunidade de colocar seus talentos a serviço de Deus e da comunidade.',
+        provisoria: true,
+      },
+    ]
+
     return (
-      <div className="bg-[#fffdf8]">
-        <section className="px-6 py-16 md:py-20">
-          <div className="mx-auto max-w-6xl">
-            <div className="mx-auto mb-14 max-w-3xl text-center">
-              <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#eaf0e9] text-[#315b40]">
-                <Users size={32} />
-              </div>
+      <div className="overflow-hidden bg-[#fffdf8]">
+        <section className="relative overflow-hidden bg-[#173d2b] px-6 py-20 text-white md:py-28">
+          <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full border border-white/10" />
+          <div className="pointer-events-none absolute -right-12 -top-12 h-72 w-72 rounded-full border border-[#d9c58a]/20" />
 
-              <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#9b7842]">
-                Nossa missão
+          <div className="relative mx-auto max-w-5xl text-center">
+            <div className="mx-auto mb-7 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#d9c58a]/30 bg-white/5 text-[#d9c58a]">
+              <Users size={32} />
+            </div>
+
+            <span className="text-xs font-bold uppercase tracking-[0.3em] text-[#d9c58a]">
+              Nossa missão
+            </span>
+
+            <h2 className="mt-5 text-4xl font-semibold leading-tight md:text-6xl">
+              Muitos dons, uma só missão:
+              <br />
+              <span className="font-serif italic text-[#d9c58a]">
+                servir e evangelizar.
               </span>
+            </h2>
 
-              <h2 className="mt-4 text-3xl font-semibold leading-tight text-[#173d2b] md:text-5xl">
-                Muitos dons, uma só missão: servir e evangelizar.
-              </h2>
+            <p className="mx-auto mt-7 max-w-3xl text-base leading-8 text-white/75 md:text-lg">
+              As pastorais, movimentos e serviços são expressões vivas
+              da missão da Igreja. Cada pessoa, com seus dons e sua
+              disponibilidade, contribui para uma comunidade acolhedora,
+              participativa e comprometida com o Evangelho.
+            </p>
+          </div>
+        </section>
 
-              <p className="mt-6 text-base leading-relaxed text-gray-600 md:text-lg">
-                A Igreja é construída pela participação de pessoas
-                que colocam seus talentos, sua fé e seu tempo a
-                serviço de Deus e dos irmãos.
+        <section className="border-b border-[#e9e2d2] bg-white px-6 py-14">
+          <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-3">
+            {[
+              {
+                titulo: 'Vida litúrgica',
+                texto: 'Celebrar a fé e servir à vida sacramental da comunidade.',
+                icone: <Church size={25} />,
+              },
+              {
+                titulo: 'Formação e evangelização',
+                texto: 'Anunciar a Palavra e formar discípulos missionários.',
+                icone: <BookOpen size={25} />,
+              },
+              {
+                titulo: 'Serviço e acolhimento',
+                texto: 'Colocar os dons a serviço dos irmãos e da comunidade.',
+                icone: <HandHeart size={25} />,
+              },
+            ].map((item, index) => (
+              <div
+                key={item.titulo}
+                className="flex gap-4 rounded-2xl border border-[#e9e2d2] bg-[#fffdf8] p-6"
+              >
+                <div
+                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${index === 1
+                      ? 'bg-[#f5f0e4] text-[#9b7842]'
+                      : 'bg-[#eaf0e9] text-[#315b40]'
+                    }`}
+                >
+                  {item.icone}
+                </div>
+                <div>
+                  <h3 className="font-semibold text-[#173d2b]">
+                    {item.titulo}
+                  </h3>
+                  <p className="mt-1 text-sm leading-6 text-gray-600">
+                    {item.texto}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="px-6 py-16 md:py-24">
+          <div className="mx-auto max-w-6xl">
+            <div className="mb-12 flex flex-wrap items-end justify-between gap-5">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#9b7842]">
+                  Conheça nossos serviços
+                </span>
+                <h2 className="mt-3 text-3xl font-semibold text-[#173d2b] md:text-4xl">
+                  Pastorais e movimentos
+                </h2>
+              </div>
+              <p className="max-w-md text-sm leading-7 text-gray-500">
+                Conheça a missão de cada grupo e descubra como seus dons
+                podem contribuir para a caminhada paroquial.
               </p>
             </div>
 
-            <div className="grid gap-6 md:grid-cols-3">
-              {[
-                {
-                  icon: <Church size={28} />,
-                  title: 'Vida litúrgica',
-                  description:
-                    'A participação na oração, nas celebrações e na vivência dos sacramentos fortalece a fé e a comunhão da comunidade.',
-                },
-                {
-                  icon: <BookOpen size={28} />,
-                  title: 'Formação e evangelização',
-                  description:
-                    'Anunciar o Evangelho, aprofundar o conhecimento da Palavra de Deus e ajudar outras pessoas a crescerem na fé.',
-                },
-                {
-                  icon: <HandHeart size={28} />,
-                  title: 'Serviço e solidariedade',
-                  description:
-                    'Colocar os dons a serviço do próximo, acolher quem precisa e construir uma comunidade mais fraterna e solidária.',
-                },
-              ].map((item, index) => (
-                <div
-                  key={item.title}
-                  className="rounded-3xl border border-[#e9e2d2] bg-white p-8 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+            <div className="grid gap-6 md:grid-cols-2">
+              {pastorais.map((pastoral, index) => (
+                <article
+                  key={pastoral.nome}
+                  className="group relative overflow-hidden rounded-3xl border border-[#e9e2d2] bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg md:p-9"
                 >
-                  <div
-                    className={`mb-6 flex h-14 w-14 items-center justify-center rounded-2xl ${index === 1
-                        ? 'bg-[#f5f0e4] text-[#9b7842]'
-                        : 'bg-[#eaf0e9] text-[#315b40]'
-                      }`}
-                  >
-                    {item.icon}
+                  <div className="absolute -right-12 -top-12 h-36 w-36 rounded-full border border-[#d9c58a]/20 transition duration-500 group-hover:scale-125" />
+
+                  <div className="relative">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#eaf0e9] text-[#315b40]">
+                        {pastoral.icone}
+                      </div>
+
+                      {pastoral.provisoria && (
+                        <span className="rounded-full bg-[#f5f0e4] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#9b7842]">
+                          Conteúdo provisório
+                        </span>
+                      )}
+                    </div>
+
+                    <span className="mt-6 block text-[10px] font-bold uppercase tracking-[0.18em] text-[#9b7842]">
+                      {pastoral.categoria}
+                    </span>
+
+                    <h3 className="mt-2 text-2xl font-semibold leading-tight text-[#173d2b]">
+                      {pastoral.nome}
+                    </h3>
+
+                    <div className="mt-5 space-y-5">
+                      <div>
+                        <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-[#315b40]">
+                          Nossa perspectiva
+                        </h4>
+                        <p className="text-sm leading-7 text-gray-600">
+                          {pastoral.perspectiva}
+                        </p>
+                      </div>
+
+                      <div className="border-t border-[#eee9df] pt-5">
+                        <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-[#315b40]">
+                          Como atuamos
+                        </h4>
+                        <p className="text-sm leading-7 text-gray-600">
+                          {pastoral.atuacao}
+                        </p>
+                      </div>
+
+                      <div className="border-t border-[#eee9df] pt-5">
+                        <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-[#315b40]">
+                          Como participar
+                        </h4>
+                        <p className="text-sm leading-7 text-gray-600">
+                          {pastoral.participacao}
+                        </p>
+                      </div>
+                    </div>
                   </div>
-
-                  <h3 className="mb-3 text-xl font-semibold text-[#173d2b]">
-                    {item.title}
-                  </h3>
-
-                  <p className="leading-relaxed text-gray-600">
-                    {item.description}
-                  </p>
-                </div>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="border-y border-[#e9e2d2] bg-white px-6 py-16 md:py-20">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2">
+        <section className="relative isolate overflow-hidden bg-[#102d21] px-6 py-20 text-white md:py-24">
+          <div className="pointer-events-none absolute -right-20 -top-20 h-80 w-80 rounded-full border border-[#d9c58a]/20" />
+          <div className="pointer-events-none absolute -left-20 bottom-0 h-72 w-72 rounded-full bg-[#315b40]/40 blur-3xl" />
+
+          <div className="relative mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-[1.1fr_0.9fr]">
             <div>
-              <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#9b7842]">
-                Faça parte
+              <span className="text-xs font-bold uppercase tracking-[0.28em] text-[#d9c58a]">
+                Comunicação a serviço do Evangelho
               </span>
 
-              <h2 className="mt-4 text-3xl font-semibold leading-tight text-[#173d2b] md:text-4xl">
-                Existe um lugar para você em nossa comunidade.
+              <h2 className="mt-5 text-4xl font-semibold leading-tight md:text-5xl">
+                PASCOM
+                <span className="block font-serif italic text-[#d9c58a]">
+                  Pastoral da Comunicação.
+                </span>
               </h2>
 
-              <p className="mt-6 leading-relaxed text-gray-600">
-                Cada pessoa tem dons e talentos que podem contribuir
-                para a missão da Igreja. Participar de uma pastoral,
-                movimento ou serviço é uma oportunidade de crescer
-                na fé, fazer novas amizades e ajudar a transformar
-                vidas.
+              <p className="mt-7 leading-8 text-white/80">
+                A Pastoral da Comunicação tem a missão de evangelizar
+                por meio das ferramentas de comunicação, conectando
+                a paróquia aos fiéis e levando a mensagem do Evangelho
+                para além das paredes da igreja. Ela atua como um eixo
+                transversal, apoiando e divulgando as ações de todas
+                as outras pastorais e movimentos.
               </p>
 
-              <p className="mt-5 leading-relaxed text-gray-600">
-                Se você deseja conhecer as atividades pastorais
-                ou descobrir como participar, entre em contato
-                conosco. Será uma alegria acolher você!
-              </p>
+              <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                {[
+                  'Redes sociais e site paroquial',
+                  'Fotografia e audiovisual',
+                  'Transmissões ao vivo',
+                  'Avisos e comunicação comunitária',
+                ].map((item) => (
+                  <div key={item} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-4">
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-[#d9c58a]" />
+                    <span className="text-sm text-white/85">{item}</span>
+                  </div>
+                ))}
+              </div>
 
-              <a
-                style={{color:'white'}}
-                href="https://wa.me/5591983794121?text=Ol%C3%A1!%20Paz%20e%20bem!%20Gostaria%20de%20conhecer%20as%20pastorais%20e%20formas%20de%20participar%20da%20Par%C3%B3quia%20Santa%20Luzia%20do%20Bom%20Futuro."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#315b40] px-7 py-4 text-sm font-semibold text-white transition hover:bg-[#173d2b]"
-              >
-                Quero participar
-                <MessageCircle size={19} />
-              </a>
-            </div>
-
-            <div className="relative overflow-hidden rounded-[2rem] border border-[#dce7dc] bg-[#edf3ed] p-10 text-[#173d2b] md:p-14">
-              <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full border border-[#315b40]/10" />
-              <div className="absolute -bottom-24 -left-16 h-72 w-72 rounded-full border border-[#315b40]/10" />
-
-              <div className="relative">
-                <div className="mb-7 flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-[#315b40] shadow-sm">
-                  <Heart size={32} />
-                </div>
-
-                <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#9b7842]">
-                  Comunidade em missão
-                </span>
-
-                <h3 className="mt-5 text-3xl font-semibold leading-tight md:text-4xl">
-                  Servir é uma forma de amar.
+              <div className="mt-8 border-l-2 border-[#d9c58a] pl-5">
+                <h3 className="text-sm font-semibold text-[#e8d8a8]">
+                  Faça parte da PASCOM
                 </h3>
-
-                <p className="mt-6 leading-relaxed text-gray-600">
-                  Quando cada pessoa oferece um pouco de si,
-                  toda a comunidade cresce. A missão de evangelizar
-                  é responsabilidade de todos nós.
+                <p className="mt-2 text-sm leading-7 text-white/70">
+                  Quem tem habilidades ou interesse em fotografia,
+                  design, redação, vídeo ou mídias digitais pode
+                  colocar seus talentos a serviço do Reino nessa
+                  equipe criativa e dinâmica.
                 </p>
-
-                <div className="mt-8 border-l-2 border-[#d9c58a] pl-5">
-                  <p className="font-serif text-lg italic text-[#315b40]">
-                    Fé que se transforma em serviço e amor ao próximo.
-                  </p>
-                </div>
               </div>
             </div>
+
+            <div className="relative mx-auto flex min-h-[340px] w-full max-w-md items-center justify-center">
+              <div className="absolute h-72 w-72 rounded-full border border-[#d9c58a]/30" />
+              <div className="absolute h-60 w-60 rounded-full border border-dashed border-white/20" />
+              <div className="absolute h-48 w-48 rounded-full bg-[#d9c58a]/10 blur-2xl" />
+
+              <div className="relative z-10 flex h-64 w-64 items-center justify-center rounded-[2rem] border border-[#d9c58a]/30 bg-white/5 p-8 shadow-[0_0_60px_rgba(217,197,138,0.12)] backdrop-blur-sm">
+                <img
+                  src="/images/logo-pascom.png"
+                  alt="Logo da Pastoral da Comunicação"
+                  className="max-h-full max-w-full object-contain"
+                  onError={(event) => {
+                    event.currentTarget.style.display = 'none'
+                  }}
+                />
+                <div className="absolute inset-0 -z-10 flex flex-col items-center justify-center text-center">
+                  <MessageCircle size={45} className="text-[#d9c58a]" />
+                  <span className="mt-3 text-xs font-bold uppercase tracking-[0.3em] text-white/70">
+                    PASCOM
+                  </span>
+                </div>
+              </div>
+
+              <span className="absolute bottom-0 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-[#d9c58a]/70">
+                Comunicar é também evangelizar
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section className="border-t border-[#e9e2d2] bg-[#edf3ed] px-6 py-20 text-center md:py-24">
+          <div className="mx-auto max-w-3xl">
+            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-[#315b40] shadow-sm">
+              <HandHeart size={32} />
+            </div>
+
+            <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#9b7842]">
+              Comunidade em missão
+            </span>
+
+            <h2 className="mt-4 text-3xl font-semibold leading-tight text-[#173d2b] md:text-5xl">
+              Existe um lugar para você em nossa comunidade.
+            </h2>
+
+            <p className="mx-auto mt-6 max-w-2xl leading-8 text-gray-600">
+              Cada pessoa tem dons e talentos que podem contribuir
+              para a missão da Igreja. Participar de uma pastoral,
+              movimento ou serviço é uma oportunidade de crescer
+              na fé, fazer novas amizades e ajudar a transformar vidas.
+            </p>
+
+            <a
+              href="https://wa.me/5591983794121?text=Ol%C3%A1!%20Paz%20e%20bem!%20Gostaria%20de%20conhecer%20as%20pastorais%20e%20formas%20de%20participar%20da%20Par%C3%B3quia%20Santa%20Luzia%20do%20Bom%20Futuro."
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: '#ffffff' }}
+              className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#315b40] px-8 py-4 text-sm font-semibold !text-white shadow-sm transition hover:bg-[#173d2b]"
+            >
+              Quero participar
+              <MessageCircle size={19} />
+            </a>
           </div>
         </section>
       </div>
     )
   }
+
 
 
   if (page === 'galeria') {
@@ -792,6 +1066,77 @@ function PageContent({ page }: { page: string }) {
           </div>
         </section>
 
+
+        <section className="border-y border-[#e9e2d2] bg-[#f7f5ee] px-6 py-14">
+          <div className="mx-auto max-w-6xl">
+            <div className="overflow-hidden rounded-3xl border border-[#e9e2d2] bg-white shadow-sm">
+              <div className="grid items-center gap-8 p-7 md:grid-cols-[1fr_auto] md:p-10">
+                <div>
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#eaf0e9] text-[#315b40]">
+                      <Clock size={25} />
+                    </div>
+
+                    <div>
+                      <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#9b7842]">
+                        Atendimento presencial
+                      </span>
+                      <h2 className="mt-1 text-2xl font-semibold text-[#173d2b] md:text-3xl">
+                        Horário de funcionamento
+                      </h2>
+                    </div>
+                  </div>
+
+                  <p className="mt-5 pt-4 max-w-xl text-sm leading-7 text-gray-600">
+                    Nossa secretaria está disponível para acolher você,
+                    prestar informações e auxiliar nas necessidades
+                    administrativas e pastorais da comunidade.
+                  </p>
+
+                  <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-[#315b40]">
+                    <CalendarDays size={17} />
+                    De terça-feira a sábado
+                  </div>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2 md:min-w-[340px] md:grid-cols-1">
+                  <div className="rounded-2xl bg-[#edf3ed] p-5">
+                    <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#315b40]">
+                      Manhã
+                    </span>
+                    <div className="mt-2 flex items-center gap-3">
+                      <Sunrise size={22} className="text-[#9b7842]" />
+                      <span className="text-2xl font-semibold text-[#173d2b]">
+                        08h às 12h
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl bg-[#f5f0e4] p-5">
+                    <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#9b7842]">
+                      Tarde
+                    </span>
+                    <div className="mt-2 flex items-center gap-3">
+                      <Sunset size={22} className="text-[#9b7842]" />
+                      <span className="text-2xl font-semibold text-[#173d2b]">
+                        15h às 18h
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 border-t border-[#e9e2d2] bg-[#fffdf8] px-7 py-4 md:px-10">
+                <Info size={17} className="mt-0.5 shrink-0 text-[#9b7842]" />
+                <p className="text-xs leading-6 text-gray-500">
+                  O atendimento da secretaria ocorre de terça-feira a sábado.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
         <section className="border-y border-[#e9e2d2] bg-white px-6 py-16 md:py-20">
           <div className="mx-auto max-w-6xl">
             <div className="grid items-start gap-10 lg:grid-cols-[0.8fr_1.2fr]">
@@ -827,7 +1172,7 @@ function PageContent({ page }: { page: string }) {
                 </div>
 
                 <a
-                  style={{color:'white'}}
+                  style={{ color: 'white' }}
                   href={mapa}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -870,7 +1215,7 @@ function PageContent({ page }: { page: string }) {
             </p>
 
             <a
-              style={{color:'white'}}
+              style={{ color: 'white' }}
               href="https://wa.me/5591983794121"
               target="_blank"
               rel="noopener noreferrer"

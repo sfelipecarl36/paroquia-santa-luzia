@@ -176,7 +176,7 @@ h1, h2, h3 {
 }
 
 .hero-media {
-  background-image: url('/images/interiorigreja2.jpeg');
+  background-image: url('/images/interiorigreja.jpeg');
   background-size: cover;
   background-position: center;
 }
@@ -661,7 +661,7 @@ h1, h2, h3 {
   gap: 14px;
   background:
     linear-gradient(rgba(16, 71, 45, .86), rgba(16, 71, 45, .9)),
-    url('/images/interiorigreja2.jpeg') center/cover;
+    url('/images/interiorigreja.jpeg') center/cover;
   color: white;
 }
 
@@ -1037,7 +1037,7 @@ h1, h2, h3 {
   color: white;
   background:
     linear-gradient(90deg, rgba(11, 51, 33, .96), rgba(11, 51, 33, .72)),
-    url('/images/interiorigreja2.jpeg') center/cover;
+    url('/images/interiorigreja.jpeg') center/cover;
 }
 
 .internal-hero::after {

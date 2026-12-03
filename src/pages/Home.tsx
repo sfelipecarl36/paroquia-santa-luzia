@@ -118,7 +118,7 @@ function Home() {
               muted
               loop
               playsInline
-              poster="/images/interiorigreja2.jpeg"
+              poster="/images/interiorigreja.jpeg"
             >
               <source
                 src="/videos/hero-paroquia.mp4"
@@ -229,7 +229,7 @@ function Home() {
 
             <div className="text-center md:text-left">
               <span className="text-xs font-bold uppercase tracking-[0.3em] text-[#d9c58a]">
-                NOSSA COMUNIDADE
+                Pe. Francisco Valter Lopes
               </span>
 
               <h2 className="mt-4 text-4xl font-semibold leading-tight text-white md:text-5xl">
