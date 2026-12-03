@@ -26,9 +26,6 @@ import Header from '../components/Header'
 import Footer from '../components/Footer'
 
 
-type RevealDirection = 'up' | 'down' | 'left' | 'right' | 'fade'
-
-
 function useScrollReveal() {
   useEffect(() => {
     document.documentElement.classList.add('has-reveal')

@@ -10,7 +10,6 @@ import {
   BookOpen,
   Users,
   Images,
-  Eye,
   HandHeart,
   Cross,
   Sun,
