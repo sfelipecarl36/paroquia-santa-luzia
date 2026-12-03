@@ -277,73 +277,199 @@ function ParoquiaContent() {
         </div>
       </section>
 
-      <section className="px-6 py-20 md:py-28">
-        <div className="mx-auto grid max-w-6xl items-center gap-14 md:grid-cols-2">
-          <div className="relative overflow-hidden rounded-[2rem] bg-[#173d2b] p-10 text-white md:p-14">
-            <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full border border-white/10" />
-            <div className="absolute -bottom-24 -left-16 h-72 w-72 rounded-full border border-white/10" />
 
-            <div className="relative">
-              <div className="mb-8 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#d9c58a]/15 text-[#d9c58a]">
-                <Eye size={32} />
+      <section className="relative isolate overflow-hidden bg-[#fffdf8] px-5 py-20 md:px-8 md:py-28">
+
+        <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-[#d9c58a]/10 blur-3xl" />
+        <div className="pointer-events-none absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-[#173d2b]/10 blur-3xl" />
+
+        <div className="relative mx-auto max-w-7xl">
+
+          <div className="grid items-center gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+
+            {/* IMAGEM DE SANTA LUZIA */}
+
+            <div className="relative order-1 mx-auto w-full max-w-[600px] lg:order-2">
+
+              <div className="absolute -inset-4 rounded-[3rem] border border-[#d9c58a]/50" />
+
+              <div className="relative min-h-[520px] overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-[#214b36] via-[#173d2b] to-[#0c281b] sm:min-h-[680px]">
+
+                {/* Iluminação decorativa */}
+
+                <div className="pointer-events-none absolute inset-0">
+                  <div className="absolute left-1/2 top-[40%] h-[450px] w-[450px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#d9c58a]/10 blur-[80px]" />
+
+                  <div className="absolute left-1/2 top-[40%] h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#d9c58a]/20" />
+
+                  <div className="absolute left-1/2 top-[40%] h-[370px] w-[370px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#d9c58a]/15" />
+
+                  <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full border border-[#d9c58a]/20" />
+
+                  <div className="absolute -bottom-24 -left-24 h-80 w-80 rounded-full border border-white/10" />
+                </div>
+
+                {/* Detalhes dourados */}
+
+                <div className="absolute left-8 top-8 z-20 flex items-center gap-3">
+                  <span className="h-px w-8 bg-[#d9c58a]" />
+                  <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#d9c58a]">
+                    Nossa padroeira
+                  </span>
+                </div>
+
+                {/* Imagem principal */}
+
+                <div className="absolute inset-x-0 bottom-0 top-12 flex items-center justify-center px-3 pb-16">
+
+                  <img
+                    src="/images/santa-luzia.png"
+                    alt="Imagem de Santa Luzia, padroeira da Paróquia Santa Luzia do Bom Futuro"
+                    className="relative z-10 h-full w-full object-contain object-center drop-shadow-[0_20px_35px_rgba(0,0,0,0.35)]"
+                    onError={(event) => {
+                      console.error('Não foi possível carregar /images/santa-luzia.png')
+                      event.currentTarget.style.visibility = 'hidden'
+                    }}
+                  />
+
+                </div>
+
+                {/* Rodapé da imagem */}
+
+                <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#0c281b] via-[#0c281b]/90 to-transparent px-6 pb-8 pt-20 text-center">
+
+                  <div className="mx-auto mb-3 h-px w-16 bg-[#d9c58a]" />
+
+                  <h3 className="font-serif text-3xl italic text-white md:text-4xl">
+                    Santa Luzia
+                  </h3>
+
+                  <p className="mt-2 text-xs font-medium uppercase tracking-[0.22em] text-[#d9c58a]">
+                    Padroeira de nossa comunidade
+                  </p>
+
+                </div>
+
               </div>
 
-              <span className="mb-4 block text-xs font-bold uppercase tracking-[0.25em] text-[#d9c58a]">
-                Nossa padroeira
-              </span>
+              {/* Selo da celebração */}
 
-              <h2 className="mb-6 text-3xl font-semibold leading-tight md:text-4xl">
+              <div className="absolute -bottom-8 -left-3 z-30 flex h-28 w-28 flex-col items-center justify-center rounded-full border-[5px] border-[#fffdf8] bg-[#d9c58a] text-center shadow-xl sm:-left-8 sm:h-36 sm:w-36">
+
+                <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#173d2b] sm:text-[10px]">
+                  Festa litúrgica
+                </span>
+
+                <span className="mt-1 font-serif text-3xl font-bold text-[#173d2b] sm:text-4xl">
+                  13
+                </span>
+
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#173d2b]">
+                  Dezembro
+                </span>
+
+              </div>
+
+            </div>
+
+            {/* CONTEÚDO */}
+
+            <div className="order-2 pt-5 lg:order-1 lg:pt-0">
+
+              <div className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.28em] text-[#9b7842]">
+                <span className="h-px w-10 bg-[#d9c58a]" />
+                Conheça nossa história
+              </div>
+
+              <h2 className="mt-7 font-serif text-4xl font-medium leading-[1.15] text-[#173d2b] sm:text-5xl lg:text-[3.8rem]">
                 Santa Luzia,
-                <br />
-                testemunho de fé e luz.
+                <span className="mt-3 block italic text-[#9b7842]">
+                  testemunha da luz de Cristo.
+                </span>
               </h2>
 
-              <p className="leading-relaxed text-white/75">
-                Santa Luzia é venerada na tradição católica como
-                testemunha de fidelidade a Cristo. Seu testemunho
-                inspira os cristãos a permanecerem firmes na fé,
-                mesmo diante das dificuldades.
+              <div className="mt-7 h-1 w-20 rounded-full bg-[#d9c58a]" />
+
+              <p className="mt-8 pt-4 text-base leading-8 text-gray-600 md:text-lg">
+                Santa Luzia, venerada pela Igreja como virgem e mártir,
+                é uma das santas mais queridas da tradição cristã.
+                Nascida em Siracusa, na Sicília, viveu nos primeiros
+                séculos do cristianismo e ficou conhecida por sua
+                profunda fé, sua coragem e sua fidelidade a Jesus Cristo.
               </p>
 
-              <p className="mt-5 leading-relaxed text-white/75">
-                Sob sua proteção e inspiração, nossa comunidade
-                encontra um convite permanente à oração, à esperança
-                e à vivência do Evangelho.
+              <p className="mt-5 text-base leading-8 text-gray-600 md:text-lg">
+                Segundo a tradição, mesmo diante das perseguições
+                contra os cristãos, Luzia permaneceu firme em sua
+                decisão de seguir o Evangelho, entregando sua vida
+                por amor a Deus. Seu testemunho atravessou gerações
+                e se tornou um exemplo de perseverança, esperança
+                e confiança na luz que vem de Cristo.
               </p>
-            </div>
-          </div>
 
-          <div>
-            <span className="mb-4 block text-xs font-bold uppercase tracking-[0.25em] text-[#9b7842]">
-              Inspirados pelo Evangelho
-            </span>
-
-            <h2 className="mb-6 text-3xl font-semibold leading-tight text-[#173d2b] md:text-4xl">
-              Ser comunidade é caminhar juntos na fé.
-            </h2>
-
-            <p className="leading-relaxed text-gray-600">
-              A caminhada cristã é vivida em comunidade. Na oração,
-              nas celebrações, nos encontros e nas ações de serviço,
-              somos chamados a construir relações de amor e comunhão.
-            </p>
-
-            <p className="mt-5 leading-relaxed text-gray-600">
-              Cada fiel tem um papel importante nessa missão.
-              A participação de todos fortalece a vida da Igreja
-              e torna o testemunho do Evangelho presente no cotidiano.
-            </p>
-
-            <div className="mt-9 flex items-center gap-4 border-l-2 border-[#d9c58a] pl-5">
-              <Cross className="shrink-0 text-[#9b7842]" size={25} />
-
-              <p className="font-serif text-lg italic text-[#173d2b]">
-                Fé que acolhe, esperança que une e amor que transforma.
+              <p className="mt-5 text-base leading-8 text-gray-600 md:text-lg">
+                Seu nome é tradicionalmente associado à luz. Por isso,
+                Santa Luzia é especialmente invocada pelos fiéis como
+                padroeira da visão e símbolo de iluminação espiritual.
+                Sua memória litúrgica é celebrada em 13 de dezembro.
               </p>
+
+              {/* Citação */}
+
+              <div className="mt-9 rounded-2xl border border-[#d9c58a]/40 bg-[#f5f0e4] p-6 md:p-7">
+
+                <div className="flex items-start gap-4">
+
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-[#9b7842]">
+                    <Cross size={25} />
+                  </div>
+
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#9b7842]">
+                      Seu testemunho
+                    </span>
+
+                    <p className="mt-3 font-serif text-xl italic leading-relaxed text-[#173d2b] md:text-2xl">
+                      “Permanecer na luz de Cristo é encontrar a força
+                      para viver a fé com coragem, esperança e amor.”
+                    </p>
+                  </div>
+
+                </div>
+
+              </div>
+
+              {/* Informações */}
+
+              <div className="mt-9 flex flex-wrap items-center gap-7">
+
+                <div>
+                  <span className="block text-2xl font-semibold text-[#173d2b]">
+                    13 de dezembro
+                  </span>
+
+                  <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.18em] text-[#9b7842]">
+                    Memória de Santa Luzia
+                  </span>
+                </div>
+
+                <div className="hidden h-12 w-px bg-[#d9c58a] sm:block" />
+
+                <div>
+                  <span className="block text-base font-semibold text-[#173d2b]">
+                    Virgem e mártir
+                  </span>
+
+                  <span className="mt-1 block text-xs text-gray-500">
+                    Exemplo de fidelidade a Cristo
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
+
 
       <section className="relative overflow-hidden border-y border-[#e9e2d2] bg-white px-6 py-20 md:py-28">
         <div className="pointer-events-none absolute -left-32 top-20 h-80 w-80 rounded-full bg-[#d9c58a]/10 blur-3xl" />
@@ -722,8 +848,8 @@ function PageContent({ page }: { page: string }) {
               >
                 <div
                   className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${index === 1
-                      ? 'bg-[#f5f0e4] text-[#9b7842]'
-                      : 'bg-[#eaf0e9] text-[#315b40]'
+                    ? 'bg-[#f5f0e4] text-[#9b7842]'
+                    : 'bg-[#eaf0e9] text-[#315b40]'
                     }`}
                 >
                   {item.icone}

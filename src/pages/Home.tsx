@@ -25,6 +25,74 @@ import {
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 
+
+type RevealDirection = 'up' | 'down' | 'left' | 'right' | 'fade'
+
+
+function useScrollReveal() {
+  useEffect(() => {
+    document.documentElement.classList.add('has-reveal')
+
+    if (!('IntersectionObserver' in window)) {
+      document.querySelectorAll('[data-reveal]').forEach((element) => {
+        element.classList.add('is-visible')
+      })
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible')
+            observer.unobserve(entry.target)
+          }
+        })
+      },
+      {
+        threshold: 0.12,
+        rootMargin: '0px 0px -40px 0px',
+      }
+    )
+
+    const observarElementos = (container: ParentNode) => {
+      container.querySelectorAll('[data-reveal]').forEach((element) => {
+        if (!element.classList.contains('is-visible')) {
+          observer.observe(element)
+        }
+      })
+    }
+
+    observarElementos(document)
+
+    const mutationObserver = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        mutation.addedNodes.forEach((node) => {
+          if (node instanceof Element) {
+            if (node.matches('[data-reveal]')) {
+              observer.observe(node)
+            }
+
+            observarElementos(node)
+          }
+        })
+      })
+    })
+
+    mutationObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+    })
+
+    return () => {
+      observer.disconnect()
+      mutationObserver.disconnect()
+      document.documentElement.classList.remove('has-reveal')
+    }
+  }, [])
+}
+
+
 const diasSemana: DiaSemana[] = [
   'Domingo',
   'Segunda-feira',
@@ -36,6 +104,7 @@ const diasSemana: DiaSemana[] = [
 ]
 
 function Home() {
+  useScrollReveal()
   const [news, setNews] = useState<Noticia[]>([])
   const [loadingNews, setLoadingNews] = useState(true)
 
@@ -134,22 +203,22 @@ function Home() {
           <div className="hero-overlay" />
 
           <div className="hero-content">
-            <span className="hero-eyebrow">
+            <span className="hero-eyebrow" data-reveal="down">
               <span /> UMA COMUNIDADE DE FÉ
             </span>
 
-            <h1>
+            <h1 data-reveal="up">
               Um lugar de fé,
               <br />
               <em>esperança e amor.</em>
             </h1>
 
-            <p>
+            <p data-reveal="up" style={{ transitionDelay: '150ms' }}>
               Seja bem-vindo à Paróquia Santa Luzia do Bom Futuro.
               Um espaço de encontro com Deus, fraternidade e comunhão.
             </p>
 
-            <div className="hero-actions">
+            <div className="hero-actions" data-reveal="up" style={{ transitionDelay: '300ms' }}>
               <Link to="/paroquia" className="button-primary">
                 Conheça nossa paróquia
                 <ArrowRight size={18} />
@@ -161,7 +230,7 @@ function Home() {
             </div>
           </div>
 
-          <div className="hero-bottom">
+          <div className="hero-bottom" data-reveal="fade">
             <span>PARÓQUIA SANTA LUZIA DO BOM FUTURO</span>
             <span>FÉ · COMUNHÃO · SERVIÇO</span>
           </div>
@@ -169,7 +238,7 @@ function Home() {
 
         {/* APRESENTAÇÃO */}
         <section className="welcome-section" id="paroquia">
-          <div className="welcome-image">
+          <div className="welcome-image" data-reveal="left">
             <img
               src="/images/fachada.jpg"
               alt="Fachada de uma igreja"
@@ -181,7 +250,7 @@ function Home() {
             </div>
           </div>
 
-          <div className="welcome-content">
+          <div className="welcome-content" data-reveal="right">
             <span className="section-eyebrow">
               SEJA BEM-VINDO
             </span>
@@ -218,7 +287,7 @@ function Home() {
           <div className="absolute -right-12 -top-12 h-56 w-56 rounded-full border border-[#d9c58a]/15" />
 
           <div className="relative mx-auto grid max-w-5xl items-center gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
-            <div className="relative mx-auto flex w-full max-w-[320px] items-end justify-center">
+            <div className="relative mx-auto flex w-full max-w-[320px] items-end justify-center" data-reveal="left">
               <div className="absolute bottom-5 h-64 w-64 rounded-full bg-[#d9c58a]/10 blur-3xl" />
 
               <div className="absolute bottom-4 h-64 w-64 rounded-full border border-[#d9c58a]/30" />
@@ -231,7 +300,7 @@ function Home() {
               />
             </div>
 
-            <div className="text-center md:text-left">
+            <div className="text-center md:text-left" data-reveal="right">
               <span className="text-xs font-bold uppercase tracking-[0.3em] text-[#d9c58a]">
                 Pe. Francisco Valter Lopes
               </span>
@@ -268,7 +337,7 @@ function Home() {
 
         {/* MISSAS */}
         <section className="mass-section" id="missas">
-          <div className="section-heading">
+          <div className="section-heading" data-reveal="up">
             <span className="section-eyebrow">
               PARTICIPE CONOSCO
             </span>
@@ -361,6 +430,8 @@ function Home() {
                 return (
                   <article
                     key={dia}
+                    data-reveal="up"
+                    style={{ transitionDelay: `${diasSemana.indexOf(dia) * 100}ms` }}
                     className="overflow-hidden rounded-xl border border-[#e9e6dc] bg-white shadow-sm"
                   >
                     <div className="flex items-center gap-3 bg-[#f2f5ef] px-5 py-4">
@@ -418,7 +489,7 @@ function Home() {
 
         {/* NOTÍCIAS */}
         <section className="news-section" id="noticias">
-          <div className="section-heading news-heading">
+          <div className="section-heading news-heading" data-reveal="up">
             <div>
               <span className="section-eyebrow">
                 FIQUE POR DENTRO
@@ -450,7 +521,12 @@ function Home() {
           ) : (
             <div className="news-grid">
               {news.map((item) => (
-                <article className="news-card" key={item.id}>
+                <article className="news-card" key={item.id}
+                  data-reveal="up"
+                  style={{
+                    transitionDelay: `${news.indexOf(item) * 150}ms`,
+                  }}
+                >
                   <div className="news-image">
                     {item.imagem_capa ? (
                       <img
@@ -495,7 +571,7 @@ function Home() {
 
         {/* DÍZIMO E DOAÇÕES */}
         <section className="donation-section" id="dizimo">
-          <div className="donation-content">
+          <div className="donation-content" data-reveal="left">
             <span className="section-eyebrow light">
               FAÇA PARTE DESTA MISSÃO
             </span>
@@ -525,7 +601,7 @@ function Home() {
             </Link>
           </div>
 
-          <div className="donation-symbol">
+          <div className="donation-symbol" data-reveal="right">
             <HandHeart size={110} strokeWidth={0.9} />
             <span>PARTILHAR É UM ATO DE AMOR</span>
           </div>
@@ -534,7 +610,7 @@ function Home() {
 
         {/* PASTORAIS */}
         <section className="pastoral-section" id="pastorais">
-          <div>
+          <div data-reveal="left">
             <span className="section-eyebrow">
               VIDA EM COMUNIDADE
             </span>
@@ -549,7 +625,7 @@ function Home() {
             </p>
           </div>
 
-          <Link to="/pastorais" className="button-dark">
+          <Link to="/pastorais" className="button-dark" data-reveal="right">
             Conheça nossas pastorais
             <ArrowRight size={18} />
           </Link>
@@ -558,7 +634,7 @@ function Home() {
 
         {/* LOCALIZAÇÃO */}
         <section className="location-section" id="contato">
-          <div className="location-content">
+          <div className="location-content" data-reveal="left">
             <span className="section-eyebrow">
               VENHA NOS VISITAR
             </span>
@@ -603,7 +679,7 @@ function Home() {
             </a>
           </div>
 
-          <div className="map-placeholder overflow-hidden">
+          <div className="map-placeholder overflow-hidden" data-reveal="right">
             <iframe
               src="https://www.google.com/maps?q=-1.368678,-48.4394465&z=17&output=embed"
               title="Localização da Paróquia Santa Luzia do Bom Futuro"
