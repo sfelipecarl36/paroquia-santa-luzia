@@ -100,7 +100,7 @@ function ParoquiaContent() {
         <div className="absolute -right-32 top-0 h-96 w-96 rounded-full border border-[#d9c58a]/30" />
         <div className="absolute -right-20 top-12 h-72 w-72 rounded-full border border-[#d9c58a]/20" />
 
-        <div className="relative mx-auto grid max-w-6xl items-center gap-14 md:grid-cols-[1.1fr_0.9fr]">
+        <div className="relative mx-auto grid w-full min-w-0 max-w-6xl items-center gap-14 md:grid-cols-[1.1fr_0.9fr]">
           <div>
             <span className="mb-5 block text-xs font-bold uppercase tracking-[0.3em] text-[#9b7842]">
               Nossa comunidade
@@ -136,10 +136,10 @@ function ParoquiaContent() {
             </Link>
           </div>
 
-          <div className="relative mx-auto w-full max-w-md">
+          <div className="relative mx-auto w-full min-w-0 max-w-md">
             <div className="absolute inset-0 translate-x-4 translate-y-4 rounded-[2rem] border border-[#d9c58a]/70" />
 
-            <div className="relative flex min-h-[390px] items-center justify-center overflow-hidden rounded-[2rem] bg-[#173d2b] p-10 md:min-h-[470px]">
+            <div className="relative flex min-h-[390px] w-full min-w-0 items-center justify-center overflow-hidden rounded-[2rem] bg-[#173d2b] p-5 sm:p-10 md:min-h-[470px]">
               <div className="absolute inset-0 opacity-10">
                 <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full border-[1px] border-white" />
                 <div className="absolute -right-10 -top-10 h-52 w-52 rounded-full border-[1px] border-white" />

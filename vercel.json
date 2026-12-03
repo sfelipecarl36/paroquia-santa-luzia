@@ -7,7 +7,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*WhatsApp.*"
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot).*"
         }
       ],
       "destination": "/api/social-noticia?slug=:slug"
