@@ -17,6 +17,7 @@ import Missas from './pages/Missas'
 import Doacoes from './pages/Doacoes'
 import Galeria from './pages/Galeria'
 
+import ScrollToTop from './components/ScrollToTop'
 import WhatsAppButton from './components/WhatsAppButton'
 
 import Login from './pages/Admin/Login'
@@ -106,6 +107,7 @@ export default function App() {
     <HelmetProvider>
     <AuthProvider>
       <BrowserRouter>
+      <ScrollToTop />
         <AppRoutes />
         <WhatsAppButton />
       </BrowserRouter>

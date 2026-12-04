@@ -420,7 +420,7 @@ export default function Doacoes() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-5xl px-6 py-16 md:py-24">
+        <section className="mx-auto max-w-5xl px-6 py-10 md:py-10">
           <div className="mb-12 text-center">
             <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#d9c58a]/20 text-[#9b7842]">
               <CircleHelp size={28} />
@@ -493,29 +493,7 @@ export default function Doacoes() {
           </div>
         </section>
 
-        <section className="border-y border-[#e9e2d2] bg-white px-6 py-16 md:py-20">
-          <div className="mx-auto max-w-5xl text-center">
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#d9c58a]/20 text-[#9b7842]">
-              <Gift size={27} />
-            </div>
-
-            <span className="mb-3 block text-xs font-bold uppercase tracking-[0.25em] text-[#9b7842]">
-              Sua contribuição faz a diferença
-            </span>
-
-            <h2 className="mb-5 text-3xl font-semibold text-[#173d2b]">
-              Obrigado por fazer parte desta missão!
-            </h2>
-
-            <p className="mx-auto max-w-2xl leading-relaxed text-gray-600">
-              Agradecemos a todos os dizimistas e benfeitores que,
-              com fé e generosidade, colaboram para que nossa comunidade
-              continue acolhendo, evangelizando e servindo.
-            </p>
-          </div>
-        </section>
-
-        <section className="px-6 py-16 md:py-24">
+        <section className="px-6">
           <div className="mx-auto max-w-4xl">
             <div className="mb-10 text-center">
               <span className="mb-3 block text-xs font-bold uppercase tracking-[0.25em] text-[#9b7842]">
@@ -688,6 +666,29 @@ export default function Doacoes() {
             )}
           </div>
         </section>
+
+          <section className="border-y border-[#e9e2d2] bg-white px-6 py-8 md:py-20">
+          <div className="mx-auto max-w-5xl text-center">
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#d9c58a]/20 text-[#9b7842]">
+              <Gift size={27} />
+            </div>
+
+            <span className="mb-3 block text-xs font-bold uppercase tracking-[0.25em] text-[#9b7842]">
+              Sua contribuição faz a diferença
+            </span>
+
+            <h2 className="mb-5 text-3xl font-semibold text-[#173d2b]">
+              Obrigado por fazer parte desta missão!
+            </h2>
+
+            <p className="mx-auto max-w-2xl leading-relaxed text-gray-600">
+              Agradecemos a todos os dizimistas e benfeitores que,
+              com fé e generosidade, colaboram para que nossa comunidade
+              continue acolhendo, evangelizando e servindo.
+            </p>
+          </div>
+        </section>
+
       </main>
 
       <Footer />

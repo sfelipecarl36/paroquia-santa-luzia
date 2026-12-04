@@ -480,7 +480,7 @@ function ParoquiaContent() {
             <h2 className="text-3xl font-semibold leading-tight text-[#173d2b] md:text-5xl">
               Uma história construída <span className="font-serif italic text-[#9b7842]">em comunidade.</span>
             </h2>
-            <p className="mt-6 leading-relaxed text-gray-600 md:text-lg">
+            <p className="mt-6 pt-4 leading-relaxed text-gray-600 md:text-lg">
               A Paróquia Santa Luzia do Bom Futuro, parte da Região Episcopal Coração Eucarístico de Jesus da Arquidiocese de Belém, nasceu do desejo de cultivar uma Igreja próxima, viva e acolhedora para o povo de Deus no bairro Cabanagem, em Belém (PA). Mais do que um espaço físico, somos uma família de comunidades reunida para escutar a Palavra, celebrar os sacramentos e responder aos desafios pastorais do nosso tempo.
             </p>
           </div>
@@ -1416,7 +1416,7 @@ export default function InstitutionalPage() {
         <ParoquiaContent />
 
         <div className="internal-back">
-          <Link to="/" className="text-link">
+          <Link to="/" className="text-link pt-6">
             <ArrowRight size={17} /> Voltar à página inicial
           </Link>
         </div>
@@ -1457,7 +1457,7 @@ export default function InstitutionalPage() {
       <PageContent page={page} />
 
       <div className="internal-back">
-        <Link to="/" className="text-link">
+        <Link to="/" className="text-link pt-6">
           <ArrowRight size={17} /> Voltar à página inicial
         </Link>
       </div>

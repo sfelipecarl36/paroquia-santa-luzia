@@ -115,23 +115,8 @@ export default function Header() {
       </div>
 
       {open && (
-        <div className="absolute inset-x-0 top-full border-t border-[#e9e2d2] bg-[#fffdf8] px-5 pb-6 pt-4 shadow-[0_20px_30px_rgba(23,61,43,0.12)] xl:hidden">
+        <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-88px)] overflow-y-auto overscroll-contain border-t border-[#e9e2d2] bg-[#fffdf8] px-5 pb-6 pt-4 shadow-[0_20px_30px_rgba(23,61,43,0.12)] xl:hidden">
           <div className="mx-auto max-w-2xl">
-            <div className="mb-4 flex items-center gap-3 rounded-2xl border border-[#e9e2d2] bg-white p-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf3ed] text-[#315b40]">
-                <Cross size={22} />
-              </div>
-
-              <div>
-                <span className="block text-[9px] font-bold uppercase tracking-[0.25em] text-[#9b7842]">
-                  Seja bem-vindo
-                </span>
-                <span className="mt-1 block font-serif text-lg font-semibold text-[#173d2b]">
-                  Nossa comunidade
-                </span>
-              </div>
-            </div>
-
             <nav id="mobile-navigation" className="grid gap-1">
               {links.map((item, index) => (
                 <NavLink
@@ -188,7 +173,7 @@ export default function Header() {
               <ArrowUpRight size={16} />
             </Link>
 
-            <p className="mt-5 pt-2 text-center font-serif text-xs italic text-[#9b7842]">
+            <p className="mt-5 py-4 text-center font-serif text-xs italic text-[#9b7842]">
               Fé que acolhe, esperança que une e amor que transforma.
             </p>
           </div>

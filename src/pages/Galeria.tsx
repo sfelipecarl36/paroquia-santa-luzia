@@ -18,34 +18,19 @@ import {
 
 const FOTOS_POR_PAGINA = 12
 
-const formatosFotos = [
-  'aspect-[4/5]',
-  'aspect-[4/3]',
-  'aspect-[3/4]',
-  'aspect-square',
-  'aspect-[5/4]',
-  'aspect-[4/3]',
-  'aspect-[3/4]',
-  'aspect-[4/5]',
-  'aspect-square',
-  'aspect-[5/4]',
-  'aspect-[4/3]',
-  'aspect-[3/4]',
-]
-
-const inclinacoes = [
-  '-rotate-1',
-  'rotate-1',
-  '-rotate-2',
-  'rotate-2',
-  'rotate-1',
-  '-rotate-1',
-  'rotate-2',
-  '-rotate-1',
-  'rotate-1',
-  '-rotate-2',
-  'rotate-1',
-  '-rotate-1',
+const layoutsMosaico = [
+  'col-span-1 row-span-2',
+  'col-span-1 row-span-1',
+  'col-span-1 row-span-2',
+  'col-span-1 row-span-1',
+  'col-span-2 row-span-2',
+  'col-span-1 row-span-1',
+  'col-span-1 row-span-2',
+  'col-span-1 row-span-1',
+  'col-span-1 row-span-1',
+  'col-span-2 row-span-2',
+  'col-span-1 row-span-2',
+  'col-span-1 row-span-1',
 ]
 
 export default function Galeria() {
@@ -226,44 +211,36 @@ export default function Galeria() {
             </div>
           ) : (
             <>
-              <div className="columns-2 gap-5 md:columns-3 md:gap-7 lg:columns-4">
+
+              <div className="grid grid-cols-2 auto-rows-[100px] gap-2 sm:auto-rows-[120px] sm:gap-3 md:grid-cols-3 md:auto-rows-[130px] lg:grid-cols-4 lg:auto-rows-[145px]">
                 {fotosVisiveis.map((foto, index) => (
                   <button
                     key={foto.id}
                     type="button"
                     onClick={() => abrirFoto(index)}
-                    className={`group mb-5 inline-block w-full break-inside-avoid rounded-sm bg-white p-2 pb-3 text-left shadow-md transition duration-300 hover:z-10 hover:scale-[1.035] hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-[#315b40] focus:ring-offset-4 md:mb-7 md:p-3 md:pb-4 ${inclinacoes[index % inclinacoes.length]}`}
+                    className={`group relative h-full min-h-0 w-full overflow-hidden rounded-xl bg-[#eeeae1] text-left transition duration-300 hover:z-10 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-[#315b40] focus:ring-offset-2 ${layoutsMosaico[index % layoutsMosaico.length]}`}
                     aria-label={`Ampliar fotografia ${foto.legenda || index + 1}`}
                   >
-                    <div className="relative overflow-hidden bg-[#eeeae1]">
-                      <img
-                        src={foto.imagem_url}
-                        alt={foto.legenda || 'Momento da comunidade paroquial'}
-                        loading="lazy"
-                        className={`w-full object-cover transition duration-700 group-hover:scale-105 ${formatosFotos[index % formatosFotos.length]}`}
-                      />
+                    <img
+                      src={foto.imagem_url}
+                      alt={foto.legenda || 'Momento da comunidade paroquial'}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                    />
 
-                      <div className="absolute inset-0 flex items-center justify-center bg-[#173d2b]/0 transition duration-300 group-hover:bg-[#173d2b]/20">
-                        <div className="scale-90 rounded-full bg-white/90 p-3 text-[#173d2b] opacity-0 transition duration-300 group-hover:scale-100 group-hover:opacity-100">
-                          <Images size={22} />
-                        </div>
-                      </div>
-                    </div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#102f22]/65 via-transparent to-transparent opacity-0 transition duration-300 group-hover:opacity-100" />
 
                     {foto.legenda && (
-                      <div className="px-1 pt-3">
-                        <p className="text-center font-serif text-sm font-medium leading-5 text-[#173d2b]">
+                      <div className="absolute inset-x-0 bottom-0 translate-y-2 p-3 text-left text-white opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                        <p className="line-clamp-2 text-xs font-medium">
                           {foto.legenda}
-                        </p>
-
-                        <p className="mt-1 text-center text-[10px] text-gray-400">
-                          {new Date(foto.created_at).toLocaleDateString('pt-BR')}
                         </p>
                       </div>
                     )}
                   </button>
                 ))}
               </div>
+
 
               {totalPaginas > 1 && (
                 <div className="mt-14 border-t border-[#e9e4d8] pt-8">
@@ -321,11 +298,10 @@ export default function Galeria() {
                               aria-current={
                                 paginaAtual === pagina ? 'page' : undefined
                               }
-                              className={`h-11 min-w-11 rounded-xl border px-3 text-sm font-semibold transition ${
-                                paginaAtual === pagina
+                              className={`h-11 min-w-11 rounded-xl border px-3 text-sm font-semibold transition ${paginaAtual === pagina
                                   ? 'border-[#173d2b] bg-[#173d2b] text-white'
                                   : 'border-[#e9e4d8] bg-white text-[#315b40] hover:border-[#315b40] hover:bg-[#f5f3ec]'
-                              }`}
+                                }`}
                             >
                               {pagina}
                             </button>
