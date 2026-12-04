@@ -6,7 +6,6 @@ import {
   X,
   Heart,
   ChevronRight,
-  Cross,
   ArrowUpRight,
 } from 'lucide-react'
 
