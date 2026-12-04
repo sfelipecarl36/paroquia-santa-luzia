@@ -6,7 +6,6 @@ import {
   Heart,
   ArrowUpRight,
   Church,
-  Clock3,
 } from 'lucide-react'
 import {
   siInstagram,
