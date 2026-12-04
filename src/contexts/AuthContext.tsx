@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useCallback,
@@ -56,36 +57,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let ativo = true
 
-    const carregarSessao = async () => {
-      try {
-        const { data, error } = await supabase.auth.getSession()
-
-        if (error) throw error
-
-        if (!ativo) return
-
-        const currentUser = data.session?.user ?? null
-        setUser(currentUser)
-
-        if (currentUser) {
-          await carregarAdmin(currentUser.id)
-        }
-      } catch (error) {
-        console.error('Erro ao carregar sessão:', error)
-        if (ativo) {
-          setUser(null)
-          setAdmin(null)
-        }
-      } finally {
-        if (ativo) setLoading(false)
-      }
-    }
-
-    void carregarSessao()
-
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (!ativo) return
 
       const currentUser = session?.user ?? null
@@ -98,11 +72,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return
       }
 
+      // A renovação do token não exige nova consulta ao administrador.
+      if (event === 'TOKEN_REFRESHED') {
+        return
+      }
+
       setLoading(true)
 
-      void carregarAdmin(currentUser.id).finally(() => {
-        if (ativo) setLoading(false)
-      })
+      // Executa a consulta fora do callback do Supabase Auth.
+      window.setTimeout(() => {
+        if (!ativo) return
+
+        void carregarAdmin(currentUser.id).finally(() => {
+          if (ativo) {
+            setLoading(false)
+          }
+        })
+      }, 0)
     })
 
     return () => {
