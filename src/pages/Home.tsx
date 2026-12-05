@@ -278,58 +278,113 @@ function Home() {
         </section>
 
 
+
         {/* NOSSO PÁROCO */}
-        <section className="relative overflow-hidden bg-[#173d2b] px-6 py-16 md:py-20">
-          <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full border border-[#d9c58a]/20" />
-          <div className="absolute -right-12 -top-12 h-56 w-56 rounded-full border border-[#d9c58a]/15" />
+        <section className="relative isolate overflow-hidden bg-[#7f000e] px-6 py-16 text-white md:py-24">
 
-          <div className="relative mx-auto grid max-w-5xl items-center gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
-            <div className="relative mx-auto flex w-full max-w-[320px] items-end justify-center" data-reveal="left">
-              <div className="absolute bottom-5 h-64 w-64 rounded-full bg-[#d9c58a]/10 blur-3xl" />
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background: `
+        radial-gradient(ellipse at 22% 50%, rgba(232,190,105,0.16), transparent 38%),
+        radial-gradient(ellipse at 90% 10%, rgba(40,0,5,0.5), transparent 45%),
+        linear-gradient(135deg, #7f000e 0%, #65000b 60%, #430008 100%)
+      `,
+            }}
+          />
 
-              <div className="absolute bottom-4 h-64 w-64 rounded-full border border-[#d9c58a]/30" />
+          <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full border border-[#e8d8a8]/20" />
+          <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full border border-[#e8d8a8]/15" />
+          <div className="pointer-events-none absolute -left-32 -bottom-32 h-80 w-80 rounded-full bg-[#d9b76b]/10 blur-[90px]" />
+
+          <div className="relative mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-[0.9fr_1.1fr] md:gap-16">
+
+            {/* FOTOGRAFIA DO PÁROCO */}
+
+            <div
+              className="relative mx-auto flex min-h-[390px] w-full max-w-[380px] items-end justify-center md:min-h-[480px]"
+              data-reveal="left"
+            >
+
+              <div className="absolute left-1/2 top-[42%] h-[290px] w-[290px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#e8d8a8]/15 blur-3xl md:h-[370px] md:w-[370px]" />
+
+              <div className="absolute left-1/2 top-[42%] h-[270px] w-[270px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#e8d8a8]/35 md:h-[350px] md:w-[350px]" />
+
+              <div className="absolute left-1/2 top-[42%] h-[225px] w-[225px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#e8d8a8]/20 md:h-[300px] md:w-[300px]" />
+
+              <div className="absolute left-[12%] top-[23%] h-2 w-2 rounded-full bg-[#fff0bd] shadow-[0_0_18px_6px_rgba(255,224,151,0.45)]" />
+
+              <div className="absolute right-[12%] top-[35%] h-2 w-2 rounded-full bg-white shadow-[0_0_15px_5px_rgba(255,255,255,0.35)]" />
+
+              <div className="absolute bottom-[25%] right-[15%] h-2 w-2 rounded-full bg-[#e8d8a8] shadow-[0_0_18px_6px_rgba(232,216,168,0.4)]" />
 
               <img
-                src="/images/padre.png"
+                src="/images/padre2.png"
                 alt="Pároco da Paróquia Santa Luzia do Bom Futuro"
                 loading="lazy"
-                className="relative z-10 max-h-[360px] w-full object-contain object-bottom drop-shadow-[0_12px_25px_rgba(0,0,0,0.25)]"
+                onError={(event) => {
+                  event.currentTarget.style.visibility = 'hidden'
+                }}
+                className="relative z-10 max-h-[390px] w-full object-contain object-bottom drop-shadow-[0_0_30px_rgba(232,190,105,0.18)] md:max-h-[480px]"
               />
+
+              <div className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#e8d8a8]/40 bg-[#570009]/90 px-4 py-2.5 text-[9px] font-bold uppercase tracking-[0.18em] text-[#f4dfaa] shadow-lg backdrop-blur-md sm:text-[10px]">
+                Pe. Francisco Valter Lopes
+              </div>
+
             </div>
 
+            {/* CONTEÚDO */}
+
             <div className="text-center md:text-left" data-reveal="right">
-              <span className="text-xs font-bold uppercase tracking-[0.3em] text-[#d9c58a]">
-                Pe. Francisco Valter Lopes
+
+              <span className="text-xs font-bold uppercase tracking-[0.3em] text-[#e8d8a8]">
+                Presença e missão pastoral
               </span>
 
-              <h2 className="mt-4 text-4xl font-semibold leading-tight text-white md:text-5xl">
-                Nosso <em className="font-serif font-normal text-[#d9c58a]">pároco.</em>
+              <h2 className="mt-5 font-serif text-4xl font-semibold leading-tight text-white md:text-5xl">
+                Nosso{' '}
+                <em className="font-normal text-[#e8d8a8]">
+                  pároco.
+                </em>
               </h2>
 
-              <div className="mt-5 h-1 w-16 rounded-full bg-[#d9c58a] mx-auto md:mx-0" />
+              <div className="mx-auto mt-5 h-1 w-16 rounded-full bg-[#d9b76b] md:mx-0" />
 
-              <p className="mt-6 pt-6 text-base leading-8 text-white/80">
+              <p className="mt-7 pt-2 text-base leading-8 text-white/80 md:text-lg">
                 À frente de nossa comunidade, nosso pároco exerce sua missão
                 de conduzir, acolher e orientar os fiéis na caminhada de fé,
                 fortalecendo a evangelização e a comunhão entre as comunidades.
               </p>
 
-              <p className="mt-4 text-sm leading-7 text-white/65 pb-4">
+              <p className="mt-5 text-sm leading-7 text-white/65">
                 Que Deus ilumine sua missão e fortaleça diariamente seu
                 serviço à Igreja e ao povo de Deus.
               </p>
 
+              <div className="mt-8 border-l-2 border-[#d9b76b] py-2 pl-5 text-left">
+                <p className="font-serif text-lg italic leading-relaxed text-[#fff0c9]">
+                  “Apascentai o rebanho de Deus que vos foi confiado.”
+                </p>
+                <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#e8d8a8]/65">
+                  1 Pedro 5,2
+                </p>
+              </div>
 
               <Link
                 to="/paroquia"
-                style={{ color: '#d9c58a' }}
-                className="!inline-flex items-center gap-2 rounded-full border border-[#d9c58a]/60 bg-[#d9c58a]/[0.08] px-7 py-3.5 !text-[#d9c58a] text-sm font-semibold transition-all duration-300 hover:!border-[#d9c58a] hover:!bg-[#d9c58a] hover:!text-[#173d2b] hover:shadow-lg">
+                style={{ color: '#e8d8a8' }}
+                className="!inline-flex items-center gap-2 rounded-full border border-[#e8d8a8]/60 bg-[#e8d8a8]/[0.08] px-7 py-3.5 !text-[#e8d8a8] text-sm font-semibold transition-all duration-300 hover:!border-[#e8d8a8] hover:!bg-[#e8d8a8] hover:!text-[#570009] hover:shadow-lg mt-9"
+              >
                 Conheça nossa paróquia
                 <ArrowRight size={17} />
               </Link>
+
             </div>
+
           </div>
         </section>
+
 
 
         {/* MISSAS */}

@@ -246,7 +246,7 @@ function ParoquiaContent() {
             <h2 className="mt-5 text-3xl font-semibold leading-tight md:text-5xl">
               Caminhando com o nosso <span className="font-serif italic text-[#e8d8a8]">pastor.</span>
             </h2>
-            <p className="mt-6 leading-8 text-white/75">
+            <p className="mt-6 pt-2 leading-8 text-white/75">
               A missão de conduzir uma comunidade é vivida na escuta, no acolhimento e no serviço. Em comunhão com toda a paróquia, nosso pároco acompanha a caminhada de fé e incentiva cada pessoa a participar da vida e da missão da Igreja.
             </p>
             <div className="mt-8 flex items-center gap-4 border-l-2 border-[#d9c58a] pl-5">
@@ -380,7 +380,7 @@ function ParoquiaContent() {
                 Conheça nossa história
               </div>
 
-              <h2 className="mt-7 font-serif text-4xl font-medium leading-[1.15] text-[#173d2b] sm:text-5xl lg:text-[3.8rem]">
+              <h2 className="mt-7 pt-2 font-serif text-4xl font-medium leading-[1.15] text-[#173d2b] sm:text-5xl lg:text-[3.8rem]">
                 Santa Luzia,
                 <span className="mt-3 block italic text-[#9b7842]">
                   testemunha da luz de Cristo.
@@ -481,7 +481,7 @@ function ParoquiaContent() {
               Uma história construída <span className="font-serif italic text-[#9b7842]">em comunidade.</span>
             </h2>
             <p className="mt-6 pt-4 leading-relaxed text-gray-600 md:text-lg">
-              A Paróquia Santa Luzia do Bom Futuro, parte da Região Episcopal Coração Eucarístico de Jesus da Arquidiocese de Belém, nasceu do desejo de cultivar uma Igreja próxima, viva e acolhedora para o povo de Deus no bairro Cabanagem, em Belém (PA). Mais do que um espaço físico, somos uma família de comunidades reunida para escutar a Palavra, celebrar os sacramentos e responder aos desafios pastorais do nosso tempo.
+              A Paróquia Santa Luzia do Bom Futuro, parte da Região Episcopal Coração Eucarístico de Jesus da Arquidiocese de Belém, nasceu do desejo de cultivar uma Igreja próxima, viva e acolhedora para o povo de Deus no bairro Parque Verde, em Belém (PA). Mais do que um espaço físico, somos uma família de comunidades reunida para escutar a Palavra, celebrar os sacramentos e responder aos desafios pastorais do nosso tempo.
             </p>
           </div>
 
