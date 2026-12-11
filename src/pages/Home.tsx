@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { listarNoticias, type Noticia } from '../services/noticiasService'
+import { listarNoticiasPublicas, type Noticia } from '../services/noticiasService'
 import {
-  listarHorariosMissas,
+  listarHorariosMissasPublicos,
   type HorarioMissa,
   type DiaSemana,
 } from '../services/missasService'
@@ -129,7 +129,7 @@ function Home() {
   useEffect(() => {
     async function carregarNoticias() {
       try {
-        const noticias = await listarNoticias()
+        const noticias = await listarNoticiasPublicas()
 
         const publicadas = noticias
           .filter(
@@ -161,7 +161,7 @@ function Home() {
       try {
         setErrorMass(false)
 
-        const dados = await listarHorariosMissas()
+        const dados = await listarHorariosMissasPublicos()
 
         setHorarios(dados.filter((horario) => horario.ativo))
       } catch (error) {

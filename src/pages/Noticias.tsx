@@ -15,7 +15,7 @@ import {
 
 import Header from '../components/Header'
 import Footer from '../components/Footer'
-import { listarNoticias, type Noticia } from '../services/noticiasService'
+import { listarNoticiasPublicas, type Noticia } from '../services/noticiasService'
 
 const NOTICIAS_POR_PAGINA = 9
 
@@ -37,7 +37,7 @@ export default function Noticias() {
   useEffect(() => {
     async function carregarNoticias() {
       try {
-        const resultado = await listarNoticias()
+        const resultado = await listarNoticiasPublicas()
 
         const publicadas = resultado.filter(
           (noticia) => noticia.status === 'publicada'

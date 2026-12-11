@@ -1,4 +1,5 @@
-import { supabase } from './supabase'
+
+import { supabase, supabasePublic } from './supabase'
 
 export interface Noticia {
   id: string
@@ -37,6 +38,7 @@ export function gerarSlug(titulo: string) {
     .replace(/^-|-$/g, '')
 }
 
+// ADMINISTRATIVO: lista todas as notícias, inclusive rascunhos.
 export async function listarNoticias() {
   const { data, error } = await supabase
     .from('noticias')
@@ -48,6 +50,20 @@ export async function listarNoticias() {
   return data as Noticia[]
 }
 
+// PÚBLICO: lista somente notícias publicadas.
+export async function listarNoticiasPublicas() {
+  const { data, error } = await supabasePublic
+    .from('noticias')
+    .select('*')
+    .eq('status', 'publicada')
+    .order('created_at', { ascending: false })
+
+  if (error) throw error
+
+  return data as Noticia[]
+}
+
+// ADMINISTRATIVO: busca notícia por ID.
 export async function buscarNoticia(id: string) {
   const { data, error } = await supabase
     .from('noticias')
@@ -60,9 +76,9 @@ export async function buscarNoticia(id: string) {
   return data as Noticia
 }
 
-
+// PÚBLICO: busca notícia publicada pelo slug.
 export async function buscarNoticiaPorSlug(slug: string) {
-  const { data, error } = await supabase
+  const { data, error } = await supabasePublic
     .from('noticias')
     .select('*')
     .eq('slug', slug)
@@ -74,13 +90,15 @@ export async function buscarNoticiaPorSlug(slug: string) {
   return data as Noticia
 }
 
-
+// ADMINISTRATIVO: cria ou atualiza uma notícia.
 export async function salvarNoticia(
   noticia: NoticiaInput,
   id?: string
 ) {
-  const { data: { user }, error: userError } =
-    await supabase.auth.getUser()
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser()
 
   if (userError || !user) {
     throw new Error('Sua sessão expirou. Entre novamente.')
@@ -119,6 +137,7 @@ export async function salvarNoticia(
   return data
 }
 
+// ADMINISTRATIVO: exclui uma notícia.
 export async function excluirNoticia(id: string) {
   const { error } = await supabase
     .from('noticias')
@@ -128,6 +147,7 @@ export async function excluirNoticia(id: string) {
   if (error) throw error
 }
 
+// ADMINISTRATIVO: envia imagem para o armazenamento.
 export async function enviarImagemNoticia(file: File) {
   const tiposPermitidos = [
     'image/jpeg',

@@ -1,4 +1,5 @@
-import { supabase } from './supabase'
+
+import { supabase, supabasePublic } from './supabase'
 
 export type DiaSemana =
   | 'Domingo'
@@ -42,6 +43,20 @@ const ordemDias: DiaSemana[] = [
   'Sábado',
 ]
 
+function ordenarHorarios(data: HorarioMissa[]): HorarioMissa[] {
+  return data.sort((a, b) => {
+    const diaA = ordemDias.indexOf(a.dia_semana)
+    const diaB = ordemDias.indexOf(b.dia_semana)
+
+    if (diaA !== diaB) {
+      return diaA - diaB
+    }
+
+    return a.horario.localeCompare(b.horario)
+  })
+}
+
+// PAINEL ADMINISTRATIVO: lista todos os horários.
 export async function listarHorariosMissas(): Promise<HorarioMissa[]> {
   const { data, error } = await supabase
     .from('horarios_missas')
@@ -53,18 +68,26 @@ export async function listarHorariosMissas(): Promise<HorarioMissa[]> {
     throw error
   }
 
-  return (data || []).sort((a, b) => {
-    const diaA = ordemDias.indexOf(a.dia_semana as DiaSemana)
-    const diaB = ordemDias.indexOf(b.dia_semana as DiaSemana)
-
-    if (diaA !== diaB) {
-      return diaA - diaB
-    }
-
-    return a.horario.localeCompare(b.horario)
-  }) as HorarioMissa[]
+  return ordenarHorarios((data || []) as HorarioMissa[])
 }
 
+// SITE PÚBLICO: lista somente os horários ativos.
+export async function listarHorariosMissasPublicos(): Promise<HorarioMissa[]> {
+  const { data, error } = await supabasePublic
+    .from('horarios_missas')
+    .select('*')
+    .eq('ativo', true)
+    .order('ordem', { ascending: true })
+    .order('horario', { ascending: true })
+
+  if (error) {
+    throw error
+  }
+
+  return ordenarHorarios((data || []) as HorarioMissa[])
+}
+
+// PAINEL ADMINISTRATIVO: busca um horário específico.
 export async function buscarHorarioMissa(
   id: string
 ): Promise<HorarioMissa> {
@@ -81,6 +104,7 @@ export async function buscarHorarioMissa(
   return data as HorarioMissa
 }
 
+// PAINEL ADMINISTRATIVO: cadastra ou atualiza um horário.
 export async function salvarHorarioMissa(
   dados: HorarioMissaInput,
   id?: string
@@ -124,6 +148,7 @@ export async function salvarHorarioMissa(
   return data as HorarioMissa
 }
 
+// PAINEL ADMINISTRATIVO: ativa ou desativa um horário.
 export async function alterarStatusHorarioMissa(
   id: string,
   ativo: boolean
@@ -141,6 +166,7 @@ export async function alterarStatusHorarioMissa(
   }
 }
 
+// PAINEL ADMINISTRATIVO: exclui um horário.
 export async function excluirHorarioMissa(id: string): Promise<void> {
   const { error } = await supabase
     .from('horarios_missas')

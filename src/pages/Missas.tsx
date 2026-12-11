@@ -11,7 +11,7 @@ import Header from '../components/Header'
 import Footer from '../components/Footer'
 
 import {
-  listarHorariosMissas,
+  listarHorariosMissasPublicos,
   type HorarioMissa,
   type DiaSemana,
 } from '../services/missasService'
@@ -37,7 +37,7 @@ export default function Missas() {
         setCarregando(true)
         setErro('')
 
-        const dados = await listarHorariosMissas()
+        const dados = await listarHorariosMissasPublicos()
         setHorarios(dados.filter((horario) => horario.ativo))
       } catch (error) {
         console.error('Erro ao carregar horários das missas:', error)

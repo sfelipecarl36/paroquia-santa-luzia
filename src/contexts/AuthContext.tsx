@@ -1,9 +1,9 @@
-
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -35,22 +35,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [admin, setAdmin] = useState<Admin | null>(null)
   const [loading, setLoading] = useState(true)
 
+  const verificacaoAtual = useRef(0)
+  const usuarioAtual = useRef<string | null>(null)
+
   const carregarAdmin = useCallback(async (userId: string) => {
+    const verificacao = ++verificacaoAtual.current
+
     try {
       const resultado = await verificarAdmin(userId)
+
+      if (verificacao !== verificacaoAtual.current) return
+
       setAdmin(resultado)
     } catch (error) {
+      if (verificacao !== verificacaoAtual.current) return
+
       console.error('Erro ao verificar administrador:', error)
       setAdmin(null)
+    } finally {
+      if (verificacao === verificacaoAtual.current) {
+        setLoading(false)
+      }
     }
   }, [])
 
   const refreshAdmin = useCallback(async () => {
     if (!user) {
+      verificacaoAtual.current++
       setAdmin(null)
+      setLoading(false)
       return
     }
 
+    setLoading(true)
     await carregarAdmin(user.id)
   }, [user, carregarAdmin])
 
@@ -65,34 +82,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const currentUser = session?.user ?? null
 
       setUser(currentUser)
+      usuarioAtual.current = currentUser?.id ?? null
 
       if (!currentUser) {
+        verificacaoAtual.current++
         setAdmin(null)
         setLoading(false)
         return
       }
 
-      // A renovação do token não exige nova consulta ao administrador.
+      // A renovação do token não exige nova verificação administrativa.
       if (event === 'TOKEN_REFRESHED') {
         return
       }
 
       setLoading(true)
 
-      // Executa a consulta fora do callback do Supabase Auth.
+      // Executa a consulta fora do callback de autenticação.
       window.setTimeout(() => {
-        if (!ativo) return
+        if (!ativo || usuarioAtual.current !== currentUser.id) {
+          return
+        }
 
-        void carregarAdmin(currentUser.id).finally(() => {
-          if (ativo) {
-            setLoading(false)
-          }
-        })
+        void carregarAdmin(currentUser.id)
       }, 0)
     })
 
     return () => {
       ativo = false
+      usuarioAtual.current = null
+      verificacaoAtual.current++
       subscription.unsubscribe()
     }
   }, [carregarAdmin])

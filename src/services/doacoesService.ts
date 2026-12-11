@@ -1,4 +1,4 @@
-import { supabase } from './supabase'
+import { supabase, supabasePublic } from './supabase'
 
 export interface ConfiguracaoDoacoes {
   id: string
@@ -19,8 +19,9 @@ export type ConfiguracaoDoacoesInput = Omit<
   'id' | 'updated_at'
 >
 
+// SITE PÚBLICO: consulta as configurações de dízimo e doações.
 export async function buscarConfiguracaoDoacoes(): Promise<ConfiguracaoDoacoes | null> {
-  const { data, error } = await supabase
+  const { data, error } = await supabasePublic
     .from('configuracoes_doacoes')
     .select('*')
     .limit(1)
@@ -31,9 +32,10 @@ export async function buscarConfiguracaoDoacoes(): Promise<ConfiguracaoDoacoes |
     throw error
   }
 
-  return data
+  return data as ConfiguracaoDoacoes | null
 }
 
+// PAINEL ADMINISTRATIVO: salva ou atualiza as configurações.
 export async function salvarConfiguracaoDoacoes(
   dados: ConfiguracaoDoacoesInput,
   id?: string
@@ -67,5 +69,5 @@ export async function salvarConfiguracaoDoacoes(
     throw error
   }
 
-  return data
+  return data as ConfiguracaoDoacoes
 }

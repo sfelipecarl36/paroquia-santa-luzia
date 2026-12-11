@@ -1,4 +1,5 @@
-import { supabase } from './supabase'
+
+import { supabase, supabasePublic } from './supabase'
 
 export interface FotoGaleria {
   id: string
@@ -15,8 +16,9 @@ export interface FotoGaleriaInput {
 
 const BUCKET = 'galeria'
 
+// SITE PÚBLICO: lista as fotografias da galeria.
 export async function listarFotosGaleria(): Promise<FotoGaleria[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabasePublic
     .from('galeria')
     .select('*')
     .order('ordem', { ascending: true })
@@ -27,9 +29,10 @@ export async function listarFotosGaleria(): Promise<FotoGaleria[]> {
     throw new Error('Não foi possível carregar as fotografias.')
   }
 
-  return data || []
+  return (data || []) as FotoGaleria[]
 }
 
+// PAINEL ADMINISTRATIVO: envia uma fotografia.
 export async function enviarFotoGaleria(
   arquivo: File,
   dados: FotoGaleriaInput = {}
@@ -81,9 +84,10 @@ export async function enviarFotoGaleria(
     throw new Error('A imagem foi enviada, mas não foi possível cadastrá-la na galeria.')
   }
 
-  return data
+  return data as FotoGaleria
 }
 
+// PAINEL ADMINISTRATIVO: exclui uma fotografia.
 export async function excluirFotoGaleria(id: string): Promise<void> {
   const { data: foto, error: buscaError } = await supabase
     .from('galeria')
