@@ -246,7 +246,7 @@ export default function Missas() {
                 </div>
 
                 <div className="grid gap-5 md:grid-cols-2">
-                  {diasSemana.map((dia, index) => {
+                  {diasSemana.map((dia) => {
                     const horariosDoDia = horarios
                       .filter((horario) => horario.dia_semana === dia)
                       .sort((a, b) =>
