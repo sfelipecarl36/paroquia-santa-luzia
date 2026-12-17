@@ -253,7 +253,7 @@ function Home() {
         aria-label="Navegação pelas seções da página"
         className="fixed right-3 top-1/2 z-[70] hidden -translate-y-1/2 xl:block"
       >
-        <ul className="flex flex-col items-center gap-1 rounded-full bg-[#173d2b]/90 px-2 py-3 shadow-xl ring-1 ring-inset ring-white/20 backdrop-blur-md">
+        <ul className="flex flex-col items-center gap-1 rounded-full border border-black/5 bg-white/95 px-2 py-3 shadow-xl ring-1 ring-inset ring-black/5 backdrop-blur-md">
           {secoesHome.map((secao, index) => (
             <li key={secao.id}>
               <a
@@ -266,14 +266,14 @@ function Home() {
                 }}
                 className="group relative flex h-6 w-6 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d9b76b]"
               >
-                <span className={`rounded-full transition-all duration-300 ${index === secaoAtiva ? 'h-4 w-1.5 bg-[#d9b76b]' : 'h-1.5 w-1.5 bg-white/75 group-hover:bg-white'}`} />
-                <span className="pointer-events-none absolute right-9 whitespace-nowrap rounded-full bg-[#173d2b] px-3 py-1 text-xs text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
+                <span className={`rounded-full transition-all duration-300 ${index === secaoAtiva ? 'h-4 w-1.5 bg-[#173d2b]' : 'h-1.5 w-1.5 bg-black/35 group-hover:bg-black/70'}`} />
+                <span className="pointer-events-none absolute right-9 whitespace-nowrap rounded-full border border-black/5 bg-white px-3 py-1 text-xs font-medium text-[#24352b] opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
                   {secao.rotulo}
                 </span>
               </a>
             </li>
           ))}
-          <li aria-hidden="true" className="mt-1 border-t border-white/25 pt-2 text-[10px] tabular-nums text-white/80">
+          <li aria-hidden="true" className="mt-1 border-t border-black/10 pt-2 text-[10px] tabular-nums text-[#24352b]/70">
             {String(secaoAtiva + 1).padStart(2, '0')}
           </li>
         </ul>

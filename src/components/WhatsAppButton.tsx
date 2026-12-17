@@ -29,7 +29,7 @@ export default function WhatsAppButton() {
         viewBox="0 0 24 24"
         width="30"
         height="30"
-        fill="currentColor"
+        fill="white"
         aria-hidden="true"
       >
         <path d={siWhatsapp.path} />
