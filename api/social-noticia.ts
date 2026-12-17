@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 
 const SITE_URL = 'https://www.paroquiasantaluziadobomfuturo.com'
 const NOME_SITE = 'Paróquia Santa Luzia do Bom Futuro'
-const IMAGEM_PADRAO = `${SITE_URL}/images/brasao-paroquia.png`
+const IMAGEM_PADRAO = `${SITE_URL}/images/brasao-og.jpg`
 
 function escaparHTML(valor: string) {
   return valor
@@ -14,7 +14,7 @@ function escaparHTML(valor: string) {
     .replace(/'/g, '&#39;')
 }
 
-function obterImagemAbsoluta(imagem: string | null) {
+function obterImagemAbsoluta(imagem: string | null, supabaseUrl: string) {
   if (!imagem) return IMAGEM_PADRAO
 
   try {
@@ -22,6 +22,14 @@ function obterImagemAbsoluta(imagem: string | null) {
 
     if (url.protocol !== 'https:') {
       return IMAGEM_PADRAO
+    }
+
+    // Capas do Storage passam por /api/og-imagem, que entrega uma versão
+    // leve em JPEG: o WhatsApp ignora imagens de prévia muito pesadas.
+    const prefixoCapas = `${supabaseUrl.replace(/\/+$/, '')}/storage/v1/object/public/noticias/`
+
+    if (url.toString().startsWith(prefixoCapas)) {
+      return `${SITE_URL}/api/og-imagem?src=${encodeURIComponent(url.toString())}`
     }
 
     return url.toString()
@@ -69,7 +77,13 @@ function gerarHTML(dados: {
   <meta property="og:url" content="${url}">
   <meta property="og:image" content="${imagem}">
   <meta property="og:image:secure_url" content="${imagem}">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:alt" content="${titulo}">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${titulo} | ${NOME_SITE}">
+  <meta name="twitter:description" content="${descricao}">
+  <meta name="twitter:image" content="${imagem}">
 
   ${publicadaEm ? `<meta property="article:published_time" content="${publicadaEm}">` : ''}
 
@@ -135,7 +149,7 @@ export default async function handler(req: any, res: any) {
     noticia.resumo ||
     `Confira esta notícia da ${NOME_SITE}, em Belém do Pará.`
 
-  const imagem = obterImagemAbsoluta(noticia.imagem_capa)
+  const imagem = obterImagemAbsoluta(noticia.imagem_capa, supabaseUrl)
 
   const url = `${SITE_URL}/noticias/${encodeURIComponent(noticia.slug)}`
 

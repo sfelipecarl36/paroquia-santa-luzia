@@ -1,149 +1,50 @@
-
 import { useEffect, useState } from 'react'
-import {
-  Heart,
-  Copy,
-  Check,
-  HandHeart,
-  Church,
-  Loader2,
-  QrCode,
-  Gift,
-  CalendarDays,
-  MapPin,
-  Users,
-  CircleHelp,
-} from 'lucide-react'
 import * as QRCode from 'qrcode'
-
-import Header from '../components/Header'
-import Footer from '../components/Footer'
-
 import {
-  buscarConfiguracaoDoacoes,
-  type ConfiguracaoDoacoes,
-} from '../services/doacoesService'
+  CalendarDays,
+  Check,
+  Church,
+  Copy,
+  HandHeart,
+  Heart,
+  Info,
+  MapPin,
+  Plus,
+  QrCode,
+  ShieldCheck,
+  Users,
+} from 'lucide-react'
 
-function campoPix(id: string, valor: string) {
-  return `${id}${String(valor.length).padStart(2, '0')}${valor}`
-}
-
-function calcularCRC16(texto: string) {
-  let crc = 0xffff
-
-  for (let i = 0; i < texto.length; i++) {
-    crc ^= texto.charCodeAt(i) << 8
-
-    for (let j = 0; j < 8; j++) {
-      if ((crc & 0x8000) !== 0) {
-        crc = (crc << 1) ^ 0x1021
-      } else {
-        crc <<= 1
-      }
-
-      crc &= 0xffff
-    }
-  }
-
-  return crc.toString(16).toUpperCase().padStart(4, '0')
-}
-
-
-function gerarCodigoPix(
-  chave: string,
-  beneficiario: string,
-  tipoChave: string
-) {
-  const tipo = tipoChave.toLowerCase().trim()
-
-  let chaveFormatada = chave.trim()
-
-  if (
-    tipo.includes('celular') ||
-    tipo.includes('telefone') ||
-    tipo.includes('fone')
-  ) {
-    const numeros = chave.replace(/\D/g, '')
-
-    if (numeros.length === 11) {
-      chaveFormatada = `+55${numeros}`
-    } else if (numeros.length === 13 && numeros.startsWith('55')) {
-      chaveFormatada = `+${numeros}`
-    } else if (chave.startsWith('+55')) {
-      chaveFormatada = `+${numeros}`
-    } else {
-      throw new Error('A chave de celular deve conter DDD e número válido.')
-    }
-  }
-
-  const nomeBeneficiario = beneficiario
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toUpperCase()
-    .replace(/[^A-Z0-9 ]/g, '')
-    .trim()
-    .slice(0, 25)
-
-  if (!nomeBeneficiario) {
-    throw new Error('Nome do beneficiário inválido.')
-  }
-
-  const cidade = 'BELEM'
-
-  const identificacaoPix =
-    campoPix('00', 'BR.GOV.BCB.PIX') +
-    campoPix('01', chaveFormatada)
-
-  const dadosAdicionais = campoPix('05', '***')
-
-  const payload =
-    campoPix('00', '01') +
-    campoPix('01', '12') +
-    campoPix('26', identificacaoPix) +
-    campoPix('52', '0000') +
-    campoPix('53', '986') +
-    campoPix('58', 'BR') +
-    campoPix('59', nomeBeneficiario) +
-    campoPix('60', cidade) +
-    campoPix('62', dadosAdicionais)
-
-  const payloadComCRC = `${payload}6304`
-  const crc = calcularCRC16(payloadComCRC)
-
-  return `${payloadComCRC}${crc}`
-}
-
+import SEO from '../components/SEO'
+import PageHero from '../components/ui/PageHero'
+import { ErrorState } from '../components/ui/States'
+import { gerarCodigoPix } from '../lib/pix'
+import { buscarConfiguracaoDoacoes, type ConfiguracaoDoacoes } from '../services/doacoesService'
 
 const perguntasDizimo = [
   {
-    numero: '01',
     pergunta: 'Como funciona a Pastoral do Dízimo?',
     resposta:
       'A Pastoral do Dízimo funciona através de plantões nas missas, realizados pelos agentes da pastoral.',
     icone: Users,
   },
   {
-    numero: '02',
     pergunta: 'Qual é a função dos agentes da Pastoral do Dízimo?',
     resposta:
       'Acolher e orientar os dizimistas em relação à contribuição com o dízimo, realizar o cadastro dos dizimistas e fazer a arrecadação do dízimo no final das missas.',
     icone: HandHeart,
   },
   {
-    numero: '03',
     pergunta: 'Onde devo levar o dízimo?',
-    resposta:
-      'Nos plantões das missas, na secretaria da paróquia ou através do PIX da paróquia.',
+    resposta: 'Nos plantões das missas, na secretaria da paróquia ou através do PIX da paróquia.',
     icone: MapPin,
   },
   {
-    numero: '04',
     pergunta: 'Quando devo contribuir com o dízimo?',
     resposta: 'Mensalmente.',
     icone: CalendarDays,
   },
   {
-    numero: '05',
     pergunta: 'Qual o valor que devo contribuir com o dízimo?',
     resposta:
       'Embora a palavra dízimo tenha o significado de 10%, a pessoa fica livre para definir o valor do seu dízimo conforme o impulso do seu coração. Ou seja, o dizimista deve sentir-se livre diante de Deus para fazer sua contribuição.',
@@ -151,547 +52,372 @@ const perguntasDizimo = [
   },
 ]
 
-export default function Doacoes() {
-  const [configuracao, setConfiguracao] =
-    useState<ConfiguracaoDoacoes | null>(null)
+function useCopia() {
+  const [copiado, setCopiado] = useState(false)
 
+  useEffect(() => {
+    if (!copiado) return
+    const timer = window.setTimeout(() => setCopiado(false), 2500)
+    return () => window.clearTimeout(timer)
+  }, [copiado])
+
+  async function copiar(texto: string) {
+    try {
+      await navigator.clipboard.writeText(texto)
+      setCopiado(true)
+    } catch (error) {
+      console.error('Não foi possível copiar:', error)
+    }
+  }
+
+  return { copiado, copiar }
+}
+
+export default function Doacoes() {
+  const [configuracao, setConfiguracao] = useState<ConfiguracaoDoacoes | null>(null)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState(false)
-  const [copiado, setCopiado] = useState(false)
-  const [copiadoCodigo, setCopiadoCodigo] = useState(false)
   const [qrCode, setQrCode] = useState('')
   const [erroQr, setErroQr] = useState(false)
 
-  useEffect(() => {
-    async function carregar() {
-      try {
-        const dados = await buscarConfiguracaoDoacoes()
-        setConfiguracao(dados)
-      } catch (error) {
-        console.error('Erro ao carregar página de doações:', error)
-        setErro(true)
-      } finally {
-        setCarregando(false)
-      }
-    }
+  const chave = useCopia()
+  const codigo = useCopia()
 
+  async function carregar() {
+    setCarregando(true)
+    setErro(false)
+    try {
+      setConfiguracao(await buscarConfiguracaoDoacoes())
+    } catch (error) {
+      console.error('Erro ao carregar página de doações:', error)
+      setErro(true)
+    } finally {
+      setCarregando(false)
+    }
+  }
+
+  useEffect(() => {
     void carregar()
   }, [])
 
   const pixDisponivel = Boolean(
-    configuracao?.pix_ativo &&
-    configuracao.chave_pix?.trim() &&
-    configuracao.beneficiario_pix?.trim()
+    configuracao?.pix_ativo && configuracao.chave_pix?.trim() && configuracao.beneficiario_pix?.trim(),
   )
+
+  const codigoPix = (() => {
+    if (!pixDisponivel || !configuracao?.chave_pix || !configuracao.beneficiario_pix) return ''
+    try {
+      return gerarCodigoPix(
+        configuracao.chave_pix,
+        configuracao.beneficiario_pix,
+        configuracao.tipo_chave_pix || '',
+      )
+    } catch (error) {
+      console.error('Erro ao gerar código Pix:', error)
+      return ''
+    }
+  })()
 
   useEffect(() => {
     let cancelado = false
+    setQrCode('')
+    setErroQr(false)
 
-    async function gerarQR() {
-      setQrCode('')
-      setErroQr(false)
+    if (!pixDisponivel) return
 
-      if (
-        !pixDisponivel ||
-        !configuracao?.chave_pix ||
-        !configuracao.beneficiario_pix
-      ) {
-        return
-      }
-
-      try {
-        const codigo = gerarCodigoPix(
-          configuracao.chave_pix,
-          configuracao.beneficiario_pix,
-          configuracao.tipo_chave_pix || ''
-        )
-
-        const imagem = await QRCode.toDataURL(codigo, {
-          errorCorrectionLevel: 'M',
-          margin: 2,
-          width: 300,
-          color: {
-            dark: '#173d2b',
-            light: '#FFFFFF',
-          },
-        })
-
-        if (!cancelado) {
-          setQrCode(imagem)
-        }
-      } catch (error) {
-        console.error('Erro ao gerar QR Code Pix:', error)
-
-        if (!cancelado) {
-          setErroQr(true)
-        }
-      }
+    if (!codigoPix) {
+      setErroQr(true)
+      return
     }
 
-    void gerarQR()
+    QRCode.toDataURL(codigoPix, {
+      errorCorrectionLevel: 'M',
+      margin: 2,
+      width: 320,
+      color: { dark: '#173d2b', light: '#FFFFFF' },
+    })
+      .then((imagem) => !cancelado && setQrCode(imagem))
+      .catch((error) => {
+        console.error('Erro ao gerar QR Code Pix:', error)
+        if (!cancelado) setErroQr(true)
+      })
 
     return () => {
       cancelado = true
     }
-  }, [
-    pixDisponivel,
-    configuracao?.chave_pix,
-    configuracao?.beneficiario_pix,
-  ])
-
-  async function copiarChavePix() {
-    if (!configuracao?.chave_pix) return
-
-    try {
-      await navigator.clipboard.writeText(configuracao.chave_pix)
-      setCopiado(true)
-
-      setTimeout(() => {
-        setCopiado(false)
-      }, 2500)
-    } catch (error) {
-      console.error('Não foi possível copiar a chave PIX:', error)
-    }
-  }
-
-  async function copiarCodigoPix() {
-    if (
-      !configuracao?.chave_pix ||
-      !configuracao?.beneficiario_pix
-    ) {
-      return
-    }
-
-    try {
-      const codigo = gerarCodigoPix(
-        configuracao.chave_pix,
-        configuracao.beneficiario_pix,
-        configuracao.tipo_chave_pix || ''
-      )
-
-      await navigator.clipboard.writeText(codigo)
-      setCopiadoCodigo(true)
-
-      setTimeout(() => {
-        setCopiadoCodigo(false)
-      }, 2500)
-    } catch (error) {
-      console.error('Não foi possível copiar o código Pix:', error)
-    }
-  }
+  }, [pixDisponivel, codigoPix])
 
   const titulo = configuracao?.titulo?.trim() || 'Dízimo e Doações'
-
   const textoApresentacao =
     configuracao?.texto_apresentacao?.trim() ||
     'Sua generosidade fortalece nossa comunidade e ajuda a manter viva a missão evangelizadora da Paróquia Santa Luzia do Bom Futuro.'
-
   const textoDizimo =
     configuracao?.texto_dizimo?.trim() ||
     'O dízimo é uma expressão de gratidão a Deus e de compromisso com a comunidade. Cada contribuição ajuda nossa paróquia a continuar sua missão.'
 
   return (
     <>
-      <Header />
+      <SEO
+        title="Dízimo e doações"
+        description="Contribua com a Paróquia Santa Luzia do Bom Futuro pelo PIX, nos plantões das missas ou na secretaria. Saiba como funciona a Pastoral do Dízimo."
+      />
 
-      <main className="bg-[#fffdf8]">
-        <section className="relative overflow-hidden bg-[#173d2b] px-6 py-24 text-center text-white md:py-32">
-          <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full border border-white/10" />
-          <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full border border-white/10" />
+      <PageHero
+        tone="wine"
+        eyebrow="Generosidade e fé"
+        breadcrumb="Dízimo e doações"
+        title={carregando ? 'Dízimo e Doações' : titulo}
+        description={<span className="whitespace-pre-line">{textoApresentacao}</span>}
+      >
+        <a href="#contribuir" className="btn btn-gold btn-lg mt-10">
+          <QrCode size={18} aria-hidden="true" />
+          Contribuir agora
+        </a>
+      </PageHero>
 
-          <div className="relative mx-auto max-w-3xl">
-            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-[#d9c58a]/40 bg-white/5 text-[#d9c58a]">
-              <Heart size={30} />
-            </div>
-
-            <span className="mb-4 block text-xs font-semibold uppercase tracking-[0.3em] text-[#d9c58a]">
-              Generosidade e fé
-            </span>
-
-            <h1 className="mb-6 text-4xl font-semibold leading-tight md:text-6xl">
-              {titulo}
-            </h1>
-
-            <p className="mx-auto max-w-2xl whitespace-pre-line text-base leading-relaxed text-white/80 md:text-lg">
-              {textoApresentacao}
-            </p>
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-6xl px-6 py-16 md:py-24">
-          <div className="grid items-center gap-12 md:grid-cols-2">
-            <div>
-              <span className="mb-4 block text-xs font-bold uppercase tracking-[0.25em] text-[#9b7842]">
-                Uma expressão de fé
-              </span>
-
-              <h2 className="mb-6 text-3xl font-semibold leading-tight text-[#173d2b] md:text-4xl">
-                O dízimo é um gesto de gratidão e partilha.
-              </h2>
-
-              <p className="whitespace-pre-line leading-relaxed text-gray-600">
-                {textoDizimo}
-              </p>
-            </div>
-
-            <div className="relative">
-              <div className="rounded-3xl bg-[#173d2b] p-8 text-white shadow-xl md:p-10">
-                <div className="mb-7 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#d9c58a]/15 text-[#d9c58a]">
-                  <HandHeart size={30} />
-                </div>
-
-                <h3 className="mb-4 text-2xl font-semibold">
-                  Seja um dizimista!
-                </h3>
-
-                <p className="leading-relaxed text-white/75">
-                  Sua contribuição ajuda a fortalecer a vida da comunidade,
-                  apoiar as atividades pastorais e manter viva a missão
-                  evangelizadora da nossa paróquia.
-                </p>
-
-                <div className="mt-8 h-px bg-white/15" />
-
-                <div className="mt-6 flex items-center gap-3 text-sm text-[#d9c58a]">
-                  <Church size={19} />
-                  <span>Paróquia Santa Luzia do Bom Futuro</span>
-                </div>
-              </div>
-
-              <div className="absolute -bottom-5 -right-5 -z-10 h-full w-full rounded-3xl border border-[#d9c58a]/50" />
-            </div>
-          </div>
-        </section>
-
-        <section className="border-y border-[#e9e2d2] bg-white px-6 py-16 md:py-24">
-          <div className="mx-auto max-w-5xl">
-            <div className="mb-12 text-center">
-              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#d9c58a]/20 text-[#9b7842]">
-                <Users size={27} />
-              </div>
-
-              <span className="mb-3 block text-xs font-bold uppercase tracking-[0.25em] text-[#9b7842]">
-                Pastoral do Dízimo
-              </span>
-
-              <h2 className="text-3xl font-semibold text-[#173d2b] md:text-4xl">
-                Uma pastoral de acolhimento e orientação
-              </h2>
-
-              <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-gray-600">
-                Conheça o trabalho dos agentes da Pastoral do Dízimo e
-                saiba como participar dessa missão de fé e partilha.
-              </p>
-            </div>
-
-            <div className="grid gap-6 md:grid-cols-2">
-              <div className="rounded-3xl border border-[#e9e2d2] bg-[#fffdf8] p-7">
-                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#173d2b]/10 text-[#173d2b]">
-                  <Church size={25} />
-                </div>
-
-                <h3 className="mb-3 text-xl font-semibold text-[#173d2b]">
-                  Como funciona?
-                </h3>
-
-                <p className="leading-relaxed text-gray-600">
-                  A Pastoral do Dízimo realiza plantões durante as missas,
-                  por meio de seus agentes, que estão disponíveis para
-                  acolher e orientar os dizimistas.
-                </p>
-              </div>
-
-              <div className="rounded-3xl border border-[#e9e2d2] bg-[#fffdf8] p-7">
-                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#173d2b]/10 text-[#173d2b]">
-                  <HandHeart size={25} />
-                </div>
-
-                <h3 className="mb-3 text-xl font-semibold text-[#173d2b]">
-                  O papel dos agentes
-                </h3>
-
-                <p className="leading-relaxed text-gray-600">
-                  Os agentes acolhem e orientam os dizimistas sobre a
-                  contribuição, realizam cadastros e fazem a arrecadação
-                  do dízimo ao final das missas.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-5xl px-6 py-10 md:py-10">
-          <div className="mb-12 text-center">
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#d9c58a]/20 text-[#9b7842]">
-              <CircleHelp size={28} />
-            </div>
-
-            <span className="mb-3 block text-xs font-bold uppercase tracking-[0.25em] text-[#9b7842]">
-              Tire suas dúvidas
-            </span>
-
-            <h2 className="text-3xl font-semibold text-[#173d2b] md:text-4xl">
-              Instruções sobre o dízimo
+      {/* Contribuição */}
+      <section id="contribuir" className="section-tight scroll-mt-[var(--header-h)] bg-ivory">
+        <div className="container-site grid items-start gap-14 lg:grid-cols-[1fr_480px] lg:gap-20">
+          <div className="lg:pt-6" data-reveal="left">
+            <span className="eyebrow">Uma expressão de fé</span>
+            <h2 className="display display-md mt-5">
+              O dízimo é um gesto de <em>gratidão e partilha.</em>
             </h2>
+            <p className="body-text mt-7 whitespace-pre-line">{textoDizimo}</p>
 
-            <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-gray-600">
-              Reunimos as principais orientações da Pastoral do Dízimo
-              para ajudar você a participar dessa caminhada.
-            </p>
+            <ul className="mt-10 grid gap-px overflow-hidden rounded-xl border border-sand bg-sand sm:grid-cols-3">
+              {[
+                { icone: Church, titulo: 'Plantões', texto: 'Ao fim das missas' },
+                { icone: MapPin, titulo: 'Secretaria', texto: 'Terça a sábado' },
+                { icone: QrCode, titulo: 'PIX', texto: pixDisponivel ? 'QR Code ao lado' : 'Em breve' },
+              ].map(({ icone: Icone, titulo: t, texto }) => (
+                <li key={t} className="bg-white p-5">
+                  <Icone size={18} className="text-gold-600" aria-hidden="true" />
+                  <p className="mt-3 font-display text-xl font-semibold text-pine-800">{t}</p>
+                  <p className="text-sm text-ink-mute">{texto}</p>
+                </li>
+              ))}
+            </ul>
+
+            {configuracao?.outras_informacoes?.trim() && (
+              <div className="mt-8 flex gap-4 rounded-xl border border-gold-200 bg-gold-100/50 p-6">
+                <Info size={18} className="mt-0.5 shrink-0 text-gold-700" aria-hidden="true" />
+                <div>
+                  <h3 className="font-semibold text-ink">Informações adicionais</h3>
+                  <p className="mt-2 whitespace-pre-line text-sm leading-7 text-ink-soft">
+                    {configuracao.outras_informacoes}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
 
-          <div className="space-y-5">
-            {perguntasDizimo.map((item) => {
-              const Icone = item.icone
-
-              return (
-                <article
-                  key={item.numero}
-                  className="rounded-2xl border border-[#e9e2d2] bg-white p-6 shadow-sm transition hover:shadow-md md:p-8"
-                >
-                  <div className="flex items-start gap-4">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#173d2b] text-[#d9c58a]">
-                      <Icone size={22} />
-                    </div>
-
-                    <div className="min-w-0">
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#9b7842]">
-                        Pergunta {item.numero}
-                      </span>
-
-                      <h3 className="mt-1 text-lg font-semibold leading-snug text-[#173d2b] md:text-xl">
-                        {item.pergunta}
-                      </h3>
-
-                      <div className="my-4 h-px w-full bg-[#e9e2d2]" />
-
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#9b7842]">
-                        Resposta
-                      </span>
-
-                      <p className="mt-2 leading-relaxed text-gray-600">
-                        {item.resposta}
-                      </p>
-                    </div>
-                  </div>
-                </article>
-              )
-            })}
-          </div>
-
-          <div className="mt-10 rounded-3xl bg-[#173d2b] px-7 py-10 text-center text-white md:px-12">
-            <Heart size={32} className="mx-auto mb-5 text-[#d9c58a]" />
-
-            <h3 className="text-2xl font-semibold md:text-3xl">
-              Seja um dizimista!
-            </h3>
-
-            <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-white/80">
-              Participe da vida da nossa comunidade. Sua contribuição,
-              feita com liberdade e fé, é um gesto de amor e gratidão a Deus.
-            </p>
-          </div>
-        </section>
-
-        <section className="px-6">
-          <div className="mx-auto max-w-4xl">
-            <div className="mb-10 text-center">
-              <span className="mb-3 block text-xs font-bold uppercase tracking-[0.25em] text-[#9b7842]">
-                Contribua com a paróquia
-              </span>
-
-              <h2 className="text-3xl font-semibold text-[#173d2b]">
-                Faça sua contribuição
-              </h2>
-
-              <p className="mt-4 text-gray-600">
-                Você pode contribuir com o dízimo através do PIX da paróquia.
-              </p>
-            </div>
-
+          {/* Cartão PIX */}
+          <div data-reveal="right">
             {carregando ? (
-              <div className="flex justify-center py-12 text-[#315b40]">
-                <Loader2 size={30} className="animate-spin" />
-              </div>
+              <div className="skeleton h-[560px] rounded-2xl" aria-busy="true" aria-label="Carregando dados do PIX" />
             ) : erro ? (
-              <div className="rounded-2xl border border-red-100 bg-red-50 p-8 text-center text-red-700">
-                Não foi possível carregar as informações de contribuição.
-                Tente novamente mais tarde.
-              </div>
+              <ErrorState
+                message="Não foi possível carregar as informações de contribuição. Tente novamente mais tarde."
+                onRetry={carregar}
+              />
             ) : pixDisponivel ? (
-              <div className="rounded-3xl border border-[#e9e2d2] bg-white p-8 shadow-lg md:p-12">
-                <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#173d2b]/10 text-[#173d2b]">
-                  <QrCode size={32} />
+              <div className="card overflow-hidden shadow-lift">
+                <div className="on-dark flex items-center justify-between gap-4 bg-pine-800 px-7 py-5 text-white">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-300">
+                      Contribua pelo PIX
+                    </p>
+                    <p className="mt-1 font-display text-2xl font-semibold">Escaneie o QR Code</p>
+                  </div>
+                  <QrCode size={26} className="text-gold-400" aria-hidden="true" />
                 </div>
 
-                <h3 className="mb-2 text-center text-2xl font-semibold text-[#173d2b]">
-                  Contribua pelo PIX
-                </h3>
-
-                <p className="mb-8 text-center text-sm text-gray-500">
-                  Escaneie o QR Code com o aplicativo do seu banco.
-                  Você poderá escolher o valor da sua contribuição.
-                </p>
-
-                <div className="mb-8 flex flex-col items-center rounded-2xl border border-[#e9e2d2] bg-[#fffdf8] p-6">
-                  {qrCode ? (
-                    <div className="rounded-2xl bg-white p-3 shadow-sm">
+                <div className="p-7">
+                  <div className="mx-auto flex aspect-square w-full max-w-[260px] items-center justify-center rounded-xl border border-sand bg-white p-3">
+                    {qrCode ? (
                       <img
                         src={qrCode}
-                        alt="QR Code Pix para contribuição à Paróquia Santa Luzia do Bom Futuro"
-                        className="h-64 w-64 object-contain"
+                        alt="QR Code PIX para contribuição à Paróquia Santa Luzia do Bom Futuro"
+                        className="h-full w-full object-contain"
+                        width={320}
+                        height={320}
                       />
-                    </div>
-                  ) : erroQr ? (
-                    <div className="py-8 text-center text-sm text-red-600">
-                      Não foi possível gerar o QR Code.
-                      Você ainda pode utilizar a chave Pix abaixo.
-                    </div>
-                  ) : (
-                    <div className="flex flex-col items-center gap-3 py-12 text-[#315b40]">
-                      <Loader2 size={30} className="animate-spin" />
-                      <span className="text-sm">Gerando QR Code...</span>
-                    </div>
-                  )}
-
-                  <span className="mt-4 text-center text-sm font-semibold text-[#173d2b]">
-                    Pix sem valor definido
-                  </span>
-
-                  <span className="mt-1 text-center text-xs text-gray-500">
-                    Escolha o valor diretamente no seu banco.
-                  </span>
-                </div>
-
-                <div className="space-y-4 rounded-2xl bg-[#fffdf8] p-6">
-                  <div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                      Beneficiário
-                    </span>
-
-                    <p className="mt-1 font-semibold text-[#173d2b]">
-                      {configuracao?.beneficiario_pix}
-                    </p>
-                  </div>
-
-                  {configuracao?.banco_pix && (
-                    <div>
-                      <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                        Instituição financeira
-                      </span>
-
-                      <p className="mt-1 text-gray-700">
-                        {configuracao.banco_pix}
+                    ) : erroQr ? (
+                      <p className="px-4 text-center text-sm text-[#8b1420]">
+                        Não foi possível gerar o QR Code. Utilize a chave PIX abaixo.
                       </p>
-                    </div>
-                  )}
-
-                  <div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                      Tipo de chave
-                    </span>
-
-                    <p className="mt-1 text-gray-700">
-                      {configuracao?.tipo_chave_pix || 'PIX'}
-                    </p>
+                    ) : (
+                      <span className="spinner" role="status" aria-label="Gerando QR Code" />
+                    )}
                   </div>
+                  <p className="mt-4 text-center text-sm text-ink-mute">
+                    PIX sem valor definido — escolha o valor no app do seu banco.
+                  </p>
 
-                  <div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                      Chave PIX
-                    </span>
+                  <dl className="mt-7 divide-y divide-sand border-y border-sand text-sm">
+                    <div className="flex justify-between gap-4 py-3">
+                      <dt className="text-ink-mute">Beneficiário</dt>
+                      <dd className="text-right font-semibold text-ink">{configuracao?.beneficiario_pix}</dd>
+                    </div>
+                    {configuracao?.banco_pix && (
+                      <div className="flex justify-between gap-4 py-3">
+                        <dt className="text-ink-mute">Instituição</dt>
+                        <dd className="text-right text-ink">{configuracao.banco_pix}</dd>
+                      </div>
+                    )}
+                    <div className="flex justify-between gap-4 py-3">
+                      <dt className="text-ink-mute">Tipo de chave</dt>
+                      <dd className="text-right text-ink">{configuracao?.tipo_chave_pix || 'PIX'}</dd>
+                    </div>
+                  </dl>
 
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e9e2d2] bg-white p-3">
-                      <span className="break-all font-medium text-[#173d2b]">
+                  <div className="mt-6">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-ink-mute">Chave PIX</p>
+                    <div className="mt-2 flex items-center gap-3 rounded-xl border border-sand bg-parchment p-2 pl-4">
+                      <span className="min-w-0 flex-1 break-all font-medium text-pine-800">
                         {configuracao?.chave_pix}
                       </span>
-
                       <button
                         type="button"
-                        onClick={copiarChavePix}
-                        className="flex shrink-0 items-center gap-2 rounded-lg bg-[#173d2b] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#315b40]"
+                        onClick={() => configuracao?.chave_pix && chave.copiar(configuracao.chave_pix)}
+                        className="btn btn-sm btn-square shrink-0"
                       >
-                        {copiado ? <Check size={17} /> : <Copy size={17} />}
-                        {copiado ? 'Copiado!' : 'Copiar chave'}
+                        {chave.copiado ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+                        {chave.copiado ? 'Copiada' : 'Copiar'}
                       </button>
                     </div>
                   </div>
+
+                  {codigoPix && (
+                    <button
+                      type="button"
+                      onClick={() => codigo.copiar(codigoPix)}
+                      className="btn btn-outline btn-block btn-square mt-4"
+                    >
+                      {codigo.copiado ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                      {codigo.copiado ? 'Pix Copia e Cola copiado!' : 'Copiar Pix Copia e Cola'}
+                    </button>
+                  )}
+
+                  <p className="sr-only" aria-live="polite">
+                    {chave.copiado ? 'Chave PIX copiada.' : ''}
+                    {codigo.copiado ? 'Código Pix Copia e Cola copiado.' : ''}
+                  </p>
+
+                  <p className="mt-6 flex items-start gap-2.5 text-xs leading-5 text-ink-mute">
+                    <ShieldCheck size={15} className="mt-0.5 shrink-0 text-pine-700" aria-hidden="true" />
+                    Antes de confirmar a transferência, confira os dados do beneficiário no
+                    aplicativo do seu banco.
+                  </p>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={copiarCodigoPix}
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#173d2b] px-5 py-3 font-semibold text-[#173d2b] transition hover:bg-[#173d2b] hover:text-white"
-                >
-                  {copiadoCodigo ? <Check size={19} /> : <Copy size={19} />}
-                  {copiadoCodigo
-                    ? 'Pix Copia e Cola copiado!'
-                    : 'Copiar Pix Copia e Cola'}
-                </button>
-
-                <p className="mt-6 text-center text-sm leading-relaxed text-gray-500">
-                  Antes de confirmar a transferência, confira os dados
-                  do beneficiário no aplicativo do seu banco.
-                </p>
               </div>
             ) : (
-              <div className="rounded-3xl border border-[#e9e2d2] bg-white px-6 py-12 text-center shadow-sm">
-                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#d9c58a]/20 text-[#9b7842]">
-                  <Heart size={30} />
-                </div>
-
-                <h3 className="mb-3 text-xl font-semibold text-[#173d2b]">
-                  Contribuição pelo PIX
-                </h3>
-
-                <p className="mx-auto max-w-lg leading-relaxed text-gray-600">
-                  As informações para contribuição pelo PIX estarão
-                  disponíveis em breve. Você também pode realizar sua
-                  contribuição nos plantões das missas ou na secretaria
-                  da paróquia.
-                </p>
-              </div>
-            )}
-
-            {configuracao?.outras_informacoes?.trim() && (
-              <div className="mt-8 rounded-2xl border border-[#e9e2d2] bg-white p-6">
-                <h3 className="mb-3 font-semibold text-[#173d2b]">
-                  Informações adicionais
-                </h3>
-
-                <p className="whitespace-pre-line leading-relaxed text-gray-600">
-                  {configuracao.outras_informacoes}
+              <div className="card p-8 text-center md:p-10">
+                <span className="icon-tile icon-tile--gold mx-auto h-14 w-14 rounded-full">
+                  <Heart size={24} aria-hidden="true" />
+                </span>
+                <h3 className="heading heading-md mt-6">Contribuição pelo PIX</h3>
+                <p className="mx-auto mt-3 max-w-sm text-sm leading-7 text-ink-soft">
+                  As informações para contribuição pelo PIX estarão disponíveis em
+                  breve. Você também pode realizar sua contribuição nos plantões das
+                  missas ou na secretaria da paróquia.
                 </p>
               </div>
             )}
           </div>
-        </section>
+        </div>
+      </section>
 
-          <section className="border-y border-[#e9e2d2] bg-white px-6 py-8 md:py-20">
-          <div className="mx-auto max-w-5xl text-center">
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#d9c58a]/20 text-[#9b7842]">
-              <Gift size={27} />
-            </div>
-
-            <span className="mb-3 block text-xs font-bold uppercase tracking-[0.25em] text-[#9b7842]">
-              Sua contribuição faz a diferença
-            </span>
-
-            <h2 className="mb-5 text-3xl font-semibold text-[#173d2b]">
-              Obrigado por fazer parte desta missão!
+      {/* Pastoral do Dízimo */}
+      <section className="section-tight surface-parchment border-y border-sand">
+        <div className="container-site grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+          <div data-reveal="left">
+            <span className="eyebrow">Pastoral do Dízimo</span>
+            <h2 className="display display-md mt-5">
+              Uma pastoral de <em>acolhimento e orientação.</em>
             </h2>
-
-            <p className="mx-auto max-w-2xl leading-relaxed text-gray-600">
-              Agradecemos a todos os dizimistas e benfeitores que,
-              com fé e generosidade, colaboram para que nossa comunidade
-              continue acolhendo, evangelizando e servindo.
+            <p className="body-text mt-6">
+              Conheça o trabalho dos agentes da Pastoral do Dízimo e saiba como
+              participar dessa missão de fé e partilha.
             </p>
           </div>
-        </section>
 
-      </main>
+          <div className="grid gap-5 sm:grid-cols-2" data-reveal="right">
+            <article className="card p-7">
+              <span className="icon-tile">
+                <Church size={20} aria-hidden="true" />
+              </span>
+              <h3 className="heading heading-md mt-6">Como funciona?</h3>
+              <p className="mt-3 text-[15px] leading-7 text-ink-soft">
+                A Pastoral do Dízimo realiza plantões durante as missas, por meio de
+                seus agentes, que estão disponíveis para acolher e orientar os
+                dizimistas.
+              </p>
+            </article>
+            <article className="card p-7">
+              <span className="icon-tile icon-tile--gold">
+                <HandHeart size={20} aria-hidden="true" />
+              </span>
+              <h3 className="heading heading-md mt-6">O papel dos agentes</h3>
+              <p className="mt-3 text-[15px] leading-7 text-ink-soft">
+                Os agentes acolhem e orientam os dizimistas sobre a contribuição,
+                realizam cadastros e fazem a arrecadação do dízimo ao final das missas.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
 
-      <Footer />
+      {/* Perguntas frequentes */}
+      <section className="section-tight bg-ivory">
+        <div className="container-narrow">
+          <div className="text-center" data-reveal="up">
+            <span className="eyebrow eyebrow--plain">Tire suas dúvidas</span>
+            <h2 className="display display-md mt-5">
+              Instruções sobre <em>o dízimo.</em>
+            </h2>
+          </div>
+
+          <div className="mt-12 border-t border-sand" data-reveal="up">
+            {perguntasDizimo.map(({ pergunta, resposta, icone: Icone }, index) => (
+              <details key={pergunta} className="group border-b border-sand" open={index === 0}>
+                <summary className="flex cursor-pointer list-none items-center gap-5 py-6 [&::-webkit-details-marker]:hidden">
+                  <span className="numeral w-8 text-lg text-gold-600">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="flex-1 font-display text-[1.4rem] font-semibold leading-snug text-pine-800 md:text-2xl">
+                    {pergunta}
+                  </span>
+                  <span
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-sand text-pine-800 transition duration-500 group-open:rotate-45 group-open:border-pine-800 group-open:bg-pine-800 group-open:text-gold-300"
+                    aria-hidden="true"
+                  >
+                    <Plus size={16} />
+                  </span>
+                </summary>
+                <div className="flex gap-4 pb-7 pl-[52px] pr-4">
+                  <Icone size={18} className="mt-1 shrink-0 text-gold-600" aria-hidden="true" />
+                  <p className="text-[15px] leading-7 text-ink-soft">{resposta}</p>
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Agradecimento */}
+      <section className="on-dark grain relative overflow-hidden bg-pine-900 text-white">
+        <div className="container-narrow section-tight text-center" data-reveal="up">
+          <Heart size={26} className="mx-auto text-gold-400" aria-hidden="true" />
+          <h2 className="display display-md mt-6">
+            Obrigado por fazer parte <em>desta missão!</em>
+          </h2>
+          <p className="lead mx-auto mt-6 max-w-2xl">
+            Agradecemos a todos os dizimistas e benfeitores que, com fé e
+            generosidade, colaboram para que nossa comunidade continue acolhendo,
+            evangelizando e servindo.
+          </p>
+        </div>
+      </section>
     </>
   )
 }

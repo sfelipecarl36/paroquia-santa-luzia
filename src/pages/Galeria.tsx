@@ -1,37 +1,127 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { Camera, ChevronLeft, ChevronRight, Images, X } from 'lucide-react'
 
-import { useEffect, useState } from 'react'
-import {
-  X,
-  ChevronLeft,
-  ChevronRight,
-  Images,
-  LoaderCircle,
-  Camera,
-} from 'lucide-react'
+import SEO from '../components/SEO'
+import PageHero from '../components/ui/PageHero'
+import Pagination from '../components/ui/Pagination'
+import { EmptyState, ErrorState } from '../components/ui/States'
+import { useFocusTrap } from '../hooks/useFocusTrap'
+import { useScrollLock } from '../hooks/useScrollLock'
+import { plural } from '../lib/format'
+import { listarFotosGaleria, type FotoGaleria } from '../services/galeriaService'
 
-import Header from '../components/Header'
-import Footer from '../components/Footer'
-import {
-  listarFotosGaleria,
-  type FotoGaleria,
-} from '../services/galeriaService'
+const FOTOS_POR_PAGINA = 18
 
-const FOTOS_POR_PAGINA = 12
+function Lightbox({
+  fotos,
+  indice,
+  onClose,
+  onChange,
+}: {
+  fotos: FotoGaleria[]
+  indice: number
+  onClose: () => void
+  onChange: (indice: number) => void
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const foto = fotos[indice]
+  const total = fotos.length
 
-const layoutsMosaico = [
-  'col-span-1 row-span-2',
-  'col-span-1 row-span-1',
-  'col-span-1 row-span-2',
-  'col-span-1 row-span-1',
-  'col-span-2 row-span-2',
-  'col-span-1 row-span-1',
-  'col-span-1 row-span-2',
-  'col-span-1 row-span-1',
-  'col-span-1 row-span-1',
-  'col-span-2 row-span-2',
-  'col-span-1 row-span-2',
-  'col-span-1 row-span-1',
-]
+  useScrollLock(true)
+  useFocusTrap(true, ref, onClose)
+
+  const anterior = useCallback(() => onChange((indice - 1 + total) % total), [indice, total, onChange])
+  const proxima = useCallback(() => onChange((indice + 1) % total), [indice, total, onChange])
+
+  useEffect(() => {
+    function tecla(event: KeyboardEvent) {
+      if (event.key === 'ArrowLeft') anterior()
+      if (event.key === 'ArrowRight') proxima()
+    }
+    document.addEventListener('keydown', tecla)
+    return () => document.removeEventListener('keydown', tecla)
+  }, [anterior, proxima])
+
+  // Pré-carrega as vizinhas para navegação fluida.
+  useEffect(() => {
+    if (total < 2) return
+    ;[fotos[(indice + 1) % total], fotos[(indice - 1 + total) % total]].forEach((f) => {
+      const img = new Image()
+      img.src = f.imagem_url
+    })
+  }, [fotos, indice, total])
+
+  return createPortal(
+    <div
+      ref={ref}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Visualização da fotografia"
+      tabIndex={-1}
+      className="fixed inset-0 z-[200] flex flex-col bg-pine-950/[0.97] text-white outline-none animate-fade-in"
+    >
+      <div className="flex items-center justify-between gap-4 px-4 py-4 md:px-8">
+        <p className="text-sm tabular-nums text-white/60" aria-live="polite">
+          {indice + 1} / {total}
+        </p>
+        <button
+          type="button"
+          onClick={onClose}
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
+          aria-label="Fechar visualização"
+        >
+          <X size={20} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 md:px-24" onClick={onClose}>
+        <figure className="flex max-h-full flex-col items-center" onClick={(e) => e.stopPropagation()}>
+          <img
+            key={foto.id}
+            src={foto.imagem_url}
+            alt={foto.legenda || 'Fotografia da comunidade paroquial'}
+            className="max-h-[calc(100dvh-180px)] max-w-full rounded-lg object-contain shadow-deep animate-scale-in"
+          />
+          {foto.legenda && (
+            <figcaption className="mt-5 max-w-2xl text-center font-display text-xl italic text-white/85">
+              {foto.legenda}
+            </figcaption>
+          )}
+        </figure>
+
+        {total > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                anterior()
+              }}
+              className="absolute left-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 backdrop-blur transition hover:bg-white/20 md:left-8"
+              aria-label="Fotografia anterior"
+            >
+              <ChevronLeft size={24} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                proxima()
+              }}
+              className="absolute right-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 backdrop-blur transition hover:bg-white/20 md:right-8"
+              aria-label="Próxima fotografia"
+            >
+              <ChevronRight size={24} aria-hidden="true" />
+            </button>
+          </>
+        )}
+      </div>
+      <div className="h-6" />
+    </div>,
+    document.body,
+  )
+}
 
 export default function Galeria() {
   const [fotos, setFotos] = useState<FotoGaleria[]>([])
@@ -40,362 +130,134 @@ export default function Galeria() {
   const [fotoSelecionada, setFotoSelecionada] = useState<number | null>(null)
   const [paginaAtual, setPaginaAtual] = useState(1)
 
-  useEffect(() => {
-    async function carregarGaleria() {
-      try {
-        setCarregando(true)
-        setErro('')
-
-        const dados = await listarFotosGaleria()
-        setFotos(dados)
-      } catch (error) {
-        setErro(
-          error instanceof Error
-            ? error.message
-            : 'Não foi possível carregar a galeria.'
-        )
-      } finally {
-        setCarregando(false)
-      }
+  const carregar = useCallback(async () => {
+    try {
+      setCarregando(true)
+      setErro('')
+      setFotos(await listarFotosGaleria())
+    } catch (error) {
+      setErro(error instanceof Error ? error.message : 'Não foi possível carregar a galeria.')
+    } finally {
+      setCarregando(false)
     }
-
-    void carregarGaleria()
   }, [])
 
-  const totalPaginas = Math.ceil(fotos.length / FOTOS_POR_PAGINA)
+  useEffect(() => {
+    void carregar()
+  }, [carregar])
 
+  const totalPaginas = Math.ceil(fotos.length / FOTOS_POR_PAGINA)
   const inicio = (paginaAtual - 1) * FOTOS_POR_PAGINA
   const fotosVisiveis = fotos.slice(inicio, inicio + FOTOS_POR_PAGINA)
 
-  const fotoAtual =
-    fotoSelecionada !== null ? fotos[fotoSelecionada] : null
-
-  function fecharModal() {
-    setFotoSelecionada(null)
-  }
-
-  function fotoAnterior() {
-    if (fotoSelecionada === null || fotos.length === 0) return
-
-    setFotoSelecionada(
-      (fotoSelecionada - 1 + fotos.length) % fotos.length
-    )
-  }
-
-  function proximaFoto() {
-    if (fotoSelecionada === null || fotos.length === 0) return
-
-    setFotoSelecionada((fotoSelecionada + 1) % fotos.length)
-  }
-
   function irParaPagina(pagina: number) {
     if (pagina < 1 || pagina > totalPaginas) return
-
     setPaginaAtual(pagina)
-
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    })
+    document.getElementById('mosaico')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
-
-  useEffect(() => {
-    if (fotoSelecionada === null) return
-
-    function pressionarTecla(event: KeyboardEvent) {
-      if (event.key === 'Escape') fecharModal()
-      if (event.key === 'ArrowLeft') fotoAnterior()
-      if (event.key === 'ArrowRight') proximaFoto()
-    }
-
-    document.addEventListener('keydown', pressionarTecla)
-    document.body.style.overflow = 'hidden'
-
-    return () => {
-      document.removeEventListener('keydown', pressionarTecla)
-      document.body.style.overflow = ''
-    }
-  }, [fotoSelecionada, fotos.length])
-
-  function abrirFoto(indice: number) {
-    setFotoSelecionada(inicio + indice)
-  }
-
-  const inicioResultado = fotos.length === 0 ? 0 : inicio + 1
-  const fimResultado = Math.min(inicio + FOTOS_POR_PAGINA, fotos.length)
 
   return (
     <>
-      <Header />
+      <SEO
+        title="Galeria de fotos"
+        description="Momentos de fé, celebração, fraternidade e comunhão vividos na Paróquia Santa Luzia do Bom Futuro."
+        image={fotos[0]?.imagem_url}
+      />
 
-      <main className="min-h-screen overflow-hidden bg-[#fffdf8]">
-        <section className="relative overflow-hidden bg-[#173d2b] px-4 py-20 text-center text-white md:py-28">
-          <div className="absolute -left-20 -top-20 h-64 w-64 rounded-full border border-white/10" />
-          <div className="absolute -bottom-32 -right-20 h-80 w-80 rounded-full border border-white/10" />
-
-          <div className="relative mx-auto max-w-3xl">
-            <div className="mb-5 flex justify-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-white/10">
-                <Images size={32} />
-              </div>
-            </div>
-
-            <span className="text-xs font-semibold uppercase tracking-[0.3em] text-[#d9c58a]">
-              Nossa comunidade
-            </span>
-
-            <h1 className="mt-4 text-4xl font-bold tracking-tight md:text-5xl">
-              Galeria de Fotos
-            </h1>
-
-            <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-white/75 md:text-base">
-              Momentos de fé, celebração, fraternidade e comunhão
-              vividos em nossa comunidade paroquial.
+      <PageHero
+        eyebrow="Nossos momentos"
+        breadcrumb="Galeria"
+        title={
+          <>
+            A fé também <em>se faz memória.</em>
+          </>
+        }
+        description="Momentos de fé, celebração, fraternidade e comunhão vividos em nossa comunidade paroquial."
+        aside={
+          !carregando && !erro && fotos.length > 0 ? (
+            <p className="flex items-center gap-3 text-white/80">
+              <Camera size={20} className="text-gold-300" aria-hidden="true" />
+              <span className="numeral text-4xl font-semibold text-white">{fotos.length}</span>
+              <span className="text-sm">{fotos.length === 1 ? 'fotografia' : 'fotografias'}</span>
             </p>
+          ) : undefined
+        }
+      />
 
-            <div className="mx-auto mt-8 h-1 w-16 rounded-full bg-[#d9c58a]" />
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-7xl px-4 py-16 md:px-8 md:py-20">
-          <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9b7842]">
-                Registros da comunidade
-              </span>
-
-              <h2 className="mt-2 text-2xl font-bold text-[#173d2b] md:text-3xl">
-                Nossos momentos
-              </h2>
-
-              <p className="mt-2 text-sm text-gray-500">
-                Cada fotografia guarda um pouco da nossa caminhada.
-              </p>
-            </div>
-
-            {!carregando && !erro && fotos.length > 0 && (
-              <div className="flex items-center gap-2 text-sm text-gray-500">
-                <Camera size={17} />
-                {fotos.length}{' '}
-                {fotos.length === 1 ? 'fotografia' : 'fotografias'}
-              </div>
-            )}
-          </div>
-
+      <section id="mosaico" className="section-tight scroll-mt-[var(--header-h)] bg-ivory">
+        <div className="container-site">
           {carregando ? (
-            <div className="flex min-h-64 flex-col items-center justify-center gap-4 text-gray-500">
-              <LoaderCircle
-                size={32}
-                className="animate-spin text-[#315b40]"
-              />
-              <p className="text-sm">Carregando fotografias...</p>
+            <div className="columns-2 gap-3 md:columns-3 md:gap-4 lg:columns-4" aria-busy="true" aria-label="Carregando fotografias">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="skeleton mb-3 break-inside-avoid rounded-xl md:mb-4"
+                  style={{ height: `${[220, 300, 260, 340][i % 4]}px` }}
+                />
+              ))}
             </div>
           ) : erro ? (
-            <div className="rounded-2xl border border-red-200 bg-red-50 px-6 py-12 text-center">
-              <p className="text-sm text-red-700">{erro}</p>
-            </div>
+            <ErrorState message={erro} onRetry={carregar} />
           ) : fotos.length === 0 ? (
-            <div className="flex min-h-80 flex-col items-center justify-center rounded-2xl border border-dashed border-[#d9d2c3] bg-white px-6 text-center">
-              <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#f2f0e8] text-[#315b40]">
-                <Images size={30} />
-              </div>
-
-              <h3 className="text-xl font-semibold text-[#173d2b]">
-                Em breve, nossa galeria estará disponível
-              </h3>
-
-              <p className="mt-3 max-w-md text-sm leading-6 text-gray-500">
-                Estamos preparando os registros dos momentos especiais
-                vividos em nossa comunidade. Volte em breve!
-              </p>
-            </div>
+            <EmptyState
+              icon={<Images size={24} aria-hidden="true" />}
+              title="Em breve, nossa galeria estará disponível"
+              description="Estamos preparando os registros dos momentos especiais vividos em nossa comunidade. Volte em breve!"
+            />
           ) : (
             <>
-
-              <div className="grid grid-cols-2 auto-rows-[100px] gap-2 sm:auto-rows-[120px] sm:gap-3 md:grid-cols-3 md:auto-rows-[130px] lg:grid-cols-4 lg:auto-rows-[145px]">
+              <ul className="columns-2 gap-3 md:columns-3 md:gap-4 lg:columns-4">
                 {fotosVisiveis.map((foto, index) => (
-                  <button
-                    key={foto.id}
-                    type="button"
-                    onClick={() => abrirFoto(index)}
-                    className={`group relative h-full min-h-0 w-full overflow-hidden rounded-xl bg-[#eeeae1] text-left transition duration-300 hover:z-10 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-[#315b40] focus:ring-offset-2 ${layoutsMosaico[index % layoutsMosaico.length]}`}
-                    aria-label={`Ampliar fotografia ${foto.legenda || index + 1}`}
-                  >
-                    <img
-                      src={foto.imagem_url}
-                      alt={foto.legenda || 'Momento da comunidade paroquial'}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
-                    />
-
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#102f22]/65 via-transparent to-transparent opacity-0 transition duration-300 group-hover:opacity-100" />
-
-                    {foto.legenda && (
-                      <div className="absolute inset-x-0 bottom-0 translate-y-2 p-3 text-left text-white opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                        <p className="line-clamp-2 text-xs font-medium">
-                          {foto.legenda}
-                        </p>
-                      </div>
-                    )}
-                  </button>
+                  <li key={foto.id} className="mb-3 break-inside-avoid md:mb-4">
+                    <button
+                      type="button"
+                      onClick={() => setFotoSelecionada(inicio + index)}
+                      className="group relative block w-full overflow-hidden rounded-xl bg-linen text-left"
+                      aria-label={`Ampliar fotografia${foto.legenda ? `: ${foto.legenda}` : ` ${inicio + index + 1}`}`}
+                    >
+                      <img
+                        src={foto.imagem_url}
+                        alt={foto.legenda || 'Momento da comunidade paroquial'}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full transition duration-[1.2s] ease-[var(--ease-out-expo)] group-hover:scale-[1.04]"
+                      />
+                      <span className="absolute inset-0 bg-gradient-to-t from-pine-950/70 via-transparent to-transparent opacity-0 transition duration-500 group-hover:opacity-100 group-focus-visible:opacity-100" />
+                      {foto.legenda && (
+                        <span className="absolute inset-x-0 bottom-0 translate-y-2 p-4 text-sm font-medium text-white opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                          <span className="line-clamp-2">{foto.legenda}</span>
+                        </span>
+                      )}
+                    </button>
+                  </li>
                 ))}
-              </div>
-
+              </ul>
 
               {totalPaginas > 1 && (
-                <div className="mt-14 border-t border-[#e9e4d8] pt-8">
-                  <div className="mb-6 text-center text-sm text-gray-500">
-                    Exibindo{' '}
-                    <strong className="text-[#173d2b]">
-                      {inicioResultado}–{fimResultado}
-                    </strong>{' '}
-                    de{' '}
-                    <strong className="text-[#173d2b]">
-                      {fotos.length}
-                    </strong>{' '}
-                    fotografias
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => irParaPagina(paginaAtual - 1)}
-                      disabled={paginaAtual === 1}
-                      aria-label="Página anterior"
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#e9e4d8] bg-white text-[#315b40] transition hover:bg-[#173d2b] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-[#315b40]"
-                    >
-                      <ChevronLeft size={20} />
-                    </button>
-
-                    {Array.from(
-                      { length: totalPaginas },
-                      (_, index) => index + 1
-                    )
-                      .filter(
-                        (pagina) =>
-                          pagina === 1 ||
-                          pagina === totalPaginas ||
-                          Math.abs(pagina - paginaAtual) <= 1
-                      )
-                      .map((pagina, index, paginas) => {
-                        const anterior = paginas[index - 1]
-                        const mostrarReticencias =
-                          anterior !== undefined &&
-                          pagina - anterior > 1
-
-                        return (
-                          <span key={pagina} className="contents">
-                            {mostrarReticencias && (
-                              <span className="flex h-11 w-8 items-center justify-center text-gray-400">
-                                ...
-                              </span>
-                            )}
-
-                            <button
-                              type="button"
-                              onClick={() => irParaPagina(pagina)}
-                              aria-label={`Ir para a página ${pagina}`}
-                              aria-current={
-                                paginaAtual === pagina ? 'page' : undefined
-                              }
-                              className={`h-11 min-w-11 rounded-xl border px-3 text-sm font-semibold transition ${paginaAtual === pagina
-                                  ? 'border-[#173d2b] bg-[#173d2b] text-white'
-                                  : 'border-[#e9e4d8] bg-white text-[#315b40] hover:border-[#315b40] hover:bg-[#f5f3ec]'
-                                }`}
-                            >
-                              {pagina}
-                            </button>
-                          </span>
-                        )
-                      })}
-
-                    <button
-                      type="button"
-                      onClick={() => irParaPagina(paginaAtual + 1)}
-                      disabled={paginaAtual === totalPaginas}
-                      aria-label="Próxima página"
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#e9e4d8] bg-white text-[#315b40] transition hover:bg-[#173d2b] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-[#315b40]"
-                    >
-                      <ChevronRight size={20} />
-                    </button>
-                  </div>
+                <div className="mt-14 flex flex-col items-center gap-4 border-t border-sand pt-10">
+                  <Pagination
+                    paginaAtual={paginaAtual}
+                    totalPaginas={totalPaginas}
+                    onChange={irParaPagina}
+                    rotulo="Páginas da galeria"
+                  />
+                  <p className="text-xs text-ink-mute">
+                    {plural(fotos.length, 'fotografia', 'fotografias')} no total
+                  </p>
                 </div>
               )}
             </>
           )}
-        </section>
-      </main>
-
-      <Footer />
-
-      {fotoAtual && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4"
-          onClick={fecharModal}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Visualização da fotografia"
-        >
-          <button
-            type="button"
-            onClick={fecharModal}
-            className="absolute right-4 top-4 z-20 rounded-full bg-white/10 p-3 text-white transition hover:bg-white/20"
-            aria-label="Fechar fotografia"
-          >
-            <X size={24} />
-          </button>
-
-          {fotos.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation()
-                  fotoAnterior()
-                }}
-                className="absolute left-3 top-1/2 z-20 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white transition hover:bg-white/20 md:left-6"
-                aria-label="Fotografia anterior"
-              >
-                <ChevronLeft size={28} />
-              </button>
-
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation()
-                  proximaFoto()
-                }}
-                className="absolute right-3 top-1/2 z-20 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white transition hover:bg-white/20 md:right-6"
-                aria-label="Próxima fotografia"
-              >
-                <ChevronRight size={28} />
-              </button>
-            </>
-          )}
-
-          <div
-            className="flex max-h-full w-full max-w-5xl flex-col items-center"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <img
-              src={fotoAtual.imagem_url}
-              alt={fotoAtual.legenda || 'Fotografia da comunidade paroquial'}
-              className="max-h-[78vh] max-w-full rounded-lg object-contain"
-            />
-
-            <div className="mt-5 text-center text-white">
-              {fotoAtual.legenda && (
-                <p className="text-base font-medium">
-                  {fotoAtual.legenda}
-                </p>
-              )}
-
-              <p className="mt-2 text-xs text-white/50">
-                {fotoSelecionada! + 1} de {fotos.length}
-              </p>
-            </div>
-          </div>
         </div>
+      </section>
+
+      {fotoSelecionada !== null && fotos[fotoSelecionada] && (
+        <Lightbox
+          fotos={fotos}
+          indice={fotoSelecionada}
+          onClose={() => setFotoSelecionada(null)}
+          onChange={setFotoSelecionada}
+        />
       )}
     </>
   )

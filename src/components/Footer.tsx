@@ -1,273 +1,189 @@
-
 import { Link } from 'react-router-dom'
-import {
-  MapPin,
-  ExternalLink,
-  Heart,
-  ArrowUpRight,
-  Church,
-} from 'lucide-react'
-import {
-  siInstagram,
-  siFacebook,
-  siWhatsapp,
-} from 'simple-icons'
+import { ArrowUpRight, Clock3, Heart, MapPin } from 'lucide-react'
 
-function BrandIcon({
-  path,
-  label,
-}: {
-  path: string
-  label: string
-}) {
-  return (
-    <svg
-      role="img"
-      aria-label={label}
-      viewBox="0 0 24 24"
-      width="19"
-      height="19"
-      fill="currentColor"
-      xmlns="http://www.w3.org/2000/svg"
-      className="shrink-0"
-    >
-      <path d={path} />
-    </svg>
-  )
-}
+import { linkWhatsApp, site } from '../config/site'
+import { BrandIcon, SocialLinks } from './ui/SocialIcons'
+import { whatsappPath } from '../config/redes'
 
-const navigation = [
-  { label: 'Nossa Paróquia', path: '/paroquia' },
-  { label: 'Notícias', path: '/noticias' },
-  { label: 'Horários das Missas', path: '/missas' },
-  { label: 'Dízimo e Doações', path: '/doacoes' },
-  { label: 'Pastorais', path: '/pastorais' },
-  { label: 'Galeria', path: '/galeria' },
-  { label: 'Fale Conosco', path: '/contato' },
+const colunas = [
+  {
+    titulo: 'A paróquia',
+    links: [
+      { label: 'Nossa história', path: '/paroquia' },
+      { label: 'Pastorais e movimentos', path: '/pastorais' },
+      { label: 'Galeria de fotos', path: '/galeria' },
+    ],
+  },
+  {
+    titulo: 'Participe',
+    links: [
+      { label: 'Horários das missas', path: '/missas' },
+      { label: 'Notícias e avisos', path: '/noticias' },
+      { label: 'Dízimo e doações', path: '/doacoes' },
+      { label: 'Fale conosco', path: '/contato' },
+    ],
+  },
 ]
 
+const ano = new Date().getFullYear()
+
 export default function Footer() {
-  const endereco =
-    'Rua Bragança, 103A – Parque Verde, Belém - PA, 66633-630'
 
   return (
-    <footer className="relative overflow-hidden bg-[#102f22] text-white">
-      <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-[#d9c58a] to-transparent" />
+    <footer className="on-dark grain relative overflow-hidden bg-pine-950 text-white">
+      <span
+        className="absolute inset-x-0 top-0 h-px"
+        style={{ background: 'linear-gradient(90deg, transparent, #d9c58a 30%, #d9c58a 70%, transparent)' }}
+        aria-hidden="true"
+      />
 
-      <div className="pointer-events-none absolute -right-40 -top-40 h-[430px] w-[430px] rounded-full border border-[#d9c58a]/10" />
-      <div className="pointer-events-none absolute -right-24 -top-24 h-[300px] w-[300px] rounded-full border border-[#d9c58a]/10" />
-      <div className="pointer-events-none absolute -bottom-52 -left-40 h-[430px] w-[430px] rounded-full border border-[#d9c58a]/10" />
+      {/* Arco decorativo */}
+      <svg
+        className="pointer-events-none absolute -left-40 top-24 h-[560px] w-auto text-gold-400/[0.07]"
+        viewBox="0 0 400 560"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path d="M20 560V200C20 100.6 100.6 20 200 20s180 80.6 180 180v360" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M80 560V210c0-66.3 53.7-120 120-120s120 53.7 120 120v350" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
 
-      <div className="relative mx-auto max-w-[1440px] px-6 pb-12 pt-16 sm:px-10 lg:px-14 lg:pt-20">
-        <div className="grid gap-14 lg:grid-cols-[1.25fr_0.75fr_1fr] lg:gap-16">
-
-          {/* Identidade paroquial */}
+      {/* Chamada institucional */}
+      <div className="container-site relative border-b border-white/10 py-16 md:py-20">
+        <div className="grid items-end gap-10 lg:grid-cols-[1fr_auto]">
           <div>
-            <Link
-              to="/"
-              className="group inline-flex items-center gap-5"
-            >
-              <div className="flex h-[112px] w-[112px] shrink-0 items-center justify-center transition duration-300 group-hover:-translate-y-1 sm:h-[130px] sm:w-[130px]">
-                <img
-                  src="/images/brasao-paroquia.png"
-                  alt="Brasão da Paróquia Santa Luzia do Bom Futuro"
-                  className="h-full w-full object-contain drop-shadow-[0_5px_12px_rgba(0,0,0,0.25)]"
-                />
-              </div>
-
-              <div className="leading-none">
-                <span className="block text-[10px] font-bold uppercase tracking-[0.3em] text-[#d9c58a]">
-                  Paróquia
-                </span>
-
-                <span className="mt-2 block font-serif text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                  Santa Luzia
-                </span>
-
-                <span className="mt-2 block text-[10px] font-semibold uppercase tracking-[0.25em] text-[#d9c58a]">
-                  Do Bom Futuro
-                </span>
-              </div>
-            </Link>
-
-            <p className="mt-7 pt-2 max-w-md text-sm leading-7 text-white/70">
-              Uma comunidade de fé, esperança e amor. Caminhando juntos
-              na missão de evangelizar, acolher e servir, sob a proteção
-              de Santa Luzia.
+            <span className="eyebrow">Será uma alegria receber você</span>
+            <p className="display display-md mt-5 max-w-3xl">
+              Venha celebrar a fé <em>em comunidade.</em>
             </p>
-
-            <div className="mt-7 flex items-center gap-3">
-              <span className="h-px w-10 bg-[#d9c58a]" />
-              <span className="font-serif text-sm italic text-[#d9c58a]">
-                Fé que ilumina caminhos.
-              </span>
-            </div>
-
-            <div className="mt-8 flex items-center gap-3">
-              <a
-                href="https://www.instagram.com/paroquiasantaluziabomfuturo/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram da paróquia"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white transition duration-300 hover:-translate-y-1 hover:border-[#d9c58a] hover:bg-[#d9c58a] hover:text-[#173d2b]"
-              >
-                <BrandIcon path={siInstagram.path} label="Instagram" />
-              </a>
-
-              <a
-                href="https://www.facebook.com/profile.php?id=61554055960689"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook da paróquia"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white transition duration-300 hover:-translate-y-1 hover:border-[#d9c58a] hover:bg-[#d9c58a] hover:text-[#173d2b]"
-              >
-                <BrandIcon path={siFacebook.path} label="Facebook" />
-              </a>
-
-              <a
-                href="https://wa.me/5591983794121"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="WhatsApp da paróquia"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white transition duration-300 hover:-translate-y-1 hover:border-[#d9c58a] hover:bg-[#d9c58a] hover:text-[#173d2b]"
-              >
-                <BrandIcon path={siWhatsapp.path} label="WhatsApp" />
-              </a>
-            </div>
           </div>
-
-          {/* Navegação */}
-          <div>
-            <div className="mb-7">
-              <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#d9c58a]">
-                Explore
-              </span>
-
-              <h3 className="mt-2 font-serif text-2xl font-semibold text-white">
-                Navegação
-              </h3>
-
-              <div className="mt-4 h-px w-12 bg-[#d9c58a]" />
-            </div>
-
-            <nav className="grid gap-4">
-              {navigation.map((item) => (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  className="group flex w-fit items-center gap-2 text-sm text-white/65 transition duration-200 hover:translate-x-1 hover:text-[#e8d8a8]"
-                >
-                  <span className="h-1 w-1 rounded-full bg-[#b89555] transition group-hover:scale-150" />
-                  {item.label}
-                  <ArrowUpRight
-                    size={13}
-                    className="opacity-0 transition group-hover:opacity-100"
-                  />
-                </Link>
-              ))}
-            </nav>
-          </div>
-
-          {/* Contato */}
-          <div>
-            <div className="mb-7">
-              <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#d9c58a]">
-                Estamos aqui
-              </span>
-
-              <h3 className="mt-2 font-serif text-2xl font-semibold text-white">
-                Entre em contato
-              </h3>
-
-              <div className="mt-4 h-px w-12 bg-[#d9c58a]" />
-            </div>
-
-            <div className="grid gap-6">
-              <a
-                href="https://www.google.com/maps/place/Par%C3%B3quia+Santa+Luzia+do+Bom+Futuro/@-1.3688296,-48.4396789,18.75z/data=!4m6!3m5!1s0x92a461d4cfdc3283:0x262032cb7b7118ec!8m2!3d-1.368678!4d-48.4394465!16s%2Fg%2F11bzzzcm1m"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-start gap-3"
-              >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d9c58a]/20 bg-[#d9c58a]/10 text-[#d9c58a] transition group-hover:bg-[#d9c58a] group-hover:text-[#173d2b]">
-                  <MapPin size={18} />
-                </div>
-
-                <div className="min-w-0">
-                  <span className="block text-xs font-bold text-white">
-                    Nossa localização
-                  </span>
-                  <span className="mt-1 block text-sm leading-6 text-white/60 transition group-hover:text-white/90">
-                    {endereco}
-                  </span>
-                  <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#d9c58a]">
-                    Ver no mapa
-                    <ExternalLink size={12} />
-                  </span>
-                </div>
-              </a>
-
-              <a
-                href="https://wa.me/5591983794121"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center gap-3"
-              >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d9c58a]/20 bg-[#d9c58a]/10 text-[#d9c58a] transition group-hover:bg-[#d9c58a] group-hover:text-[#173d2b]">
-                  <BrandIcon path={siWhatsapp.path} label="WhatsApp" />
-                </div>
-
-                <div>
-                  <span className="block text-xs font-bold text-white">
-                    WhatsApp
-                  </span>
-                  <span className="mt-1 block text-sm text-white/65 group-hover:text-white">
-                    (91) 98379-4121
-                  </span>
-                </div>
-                <ArrowUpRight size={14} className="ml-auto text-white/40 transition group-hover:text-[#d9c58a]" />
-              </a>
-            </div>
-
-            <Link
-              to="/doacoes"
-              className="mt-8 inline-flex w-full items-center justify-center gap-3 rounded-xl border border-[#d9c58a]/50 bg-[#d9c58a] px-5 py-4 text-sm font-bold text-[#173d2b] shadow-lg shadow-black/10 transition duration-300 hover:-translate-y-1 hover:bg-[#ead9a7]"
-            >
-              <Heart size={17} />
-              Contribua com nossa missão
-              <ArrowUpRight size={16} />
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Link to="/missas" className="btn btn-gold">
+              Horários das missas
+              <ArrowUpRight size={16} className="btn-arrow-up" aria-hidden="true" />
+            </Link>
+            <Link to="/contato" className="btn btn-ghost-light">
+              Como chegar
             </Link>
           </div>
-        </div>
-
-        {/* Mensagem institucional */}
-        <div className="mt-16 rounded-2xl border border-[#d9c58a]/20 bg-white/[0.035] px-6 py-7 text-center sm:px-10">
-          <Church
-            size={23}
-            className="mx-auto mb-3 text-[#d9c58a]"
-          />
-          <p className="font-serif text-lg italic leading-relaxed text-white/85 sm:text-xl">
-            “A luz de Cristo ilumina nossa caminhada e fortalece nossa comunidade.”
-          </p>
-          <span className="mt-3 block text-[9px] font-bold uppercase tracking-[0.25em] text-[#d9c58a]">
-            Paróquia Santa Luzia do Bom Futuro
-          </span>
         </div>
       </div>
 
-      {/* Faixa inferior */}
-      <div className="relative border-t border-white/10 bg-[#0b251a]/80">
-        <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-3 px-6 py-6 text-center sm:px-10 md:flex-row md:text-left lg:px-14">
-          <span className="text-xs text-white/50">
-            © {new Date().getFullYear()} Paróquia Santa Luzia do Bom Futuro.
-            Todos os direitos reservados.
-          </span>
+      <div className="container-site relative grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.35fr_0.8fr_0.8fr_1.1fr] lg:gap-10">
+        {/* Identidade */}
+        <div>
+          <Link to="/" className="inline-flex items-center gap-4 rounded-lg" aria-label="Página inicial">
+            <img
+              src="/images/brasao-paroquia-sm.webp"
+              alt="Brasão da Paróquia Santa Luzia do Bom Futuro"
+              width={88}
+              height={88}
+              loading="lazy"
+              className="h-[88px] w-[88px] object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.35)]"
+            />
+            <span className="leading-none">
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.28em] text-gold-400">
+                Paróquia
+              </span>
+              <span className="mt-2 block font-display text-[2.1rem] font-semibold">
+                Santa Luzia
+              </span>
+              <span className="mt-1.5 block text-[10px] font-semibold uppercase tracking-[0.24em] text-white/70">
+                do Bom Futuro
+              </span>
+            </span>
+          </Link>
 
-          <span className="inline-flex items-center gap-2 text-xs text-white/50">
+          <p className="mt-7 max-w-sm text-sm leading-7 text-white/65">
+            Uma comunidade de fé, esperança e amor, caminhando junta na missão
+            de evangelizar, acolher e servir sob a proteção de Santa Luzia.
+          </p>
+
+          <SocialLinks className="mt-7" />
+        </div>
+
+        {/* Navegação */}
+        {colunas.map((coluna) => (
+          <nav key={coluna.titulo} aria-label={coluna.titulo}>
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold-400">
+              {coluna.titulo}
+            </h2>
+            <ul className="mt-6 grid gap-3.5">
+              {coluna.links.map((link) => (
+                <li key={link.path}>
+                  <Link
+                    to={link.path}
+                    className="group inline-flex items-center gap-1.5 text-sm text-white/70 transition-colors duration-300 hover:text-white"
+                  >
+                    {link.label}
+                    <ArrowUpRight
+                      size={13}
+                      aria-hidden="true"
+                      className="-translate-x-1 opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+
+        {/* Contato */}
+        <div>
+          <h2 className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold-400">
+            Contato
+          </h2>
+
+          <address className="mt-6 grid gap-5 not-italic">
+            <a
+              href={site.mapa.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-start gap-3 text-sm leading-6 text-white/70 transition hover:text-white"
+            >
+              <MapPin size={17} className="mt-0.5 shrink-0 text-gold-400" aria-hidden="true" />
+              <span>
+                {site.endereco.logradouro} – {site.endereco.bairro}
+                <br />
+                {site.endereco.cidade} – {site.endereco.uf}, {site.endereco.cep}
+                <span className="mt-1 block text-xs font-semibold text-gold-300 underline-offset-4 group-hover:underline">
+                  Abrir no mapa
+                </span>
+              </span>
+            </a>
+
+            <a
+              href={linkWhatsApp()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 text-sm text-white/70 transition hover:text-white"
+            >
+              <BrandIcon path={whatsappPath} size={16} className="text-gold-400" />
+              {site.whatsapp.exibicao}
+            </a>
+
+            <p className="flex items-start gap-3 text-sm leading-6 text-white/70">
+              <Clock3 size={17} className="mt-0.5 shrink-0 text-gold-400" aria-hidden="true" />
+              <span>
+                Secretaria · {site.secretaria.dias}
+                <br />
+                {site.secretaria.manha} e {site.secretaria.tarde}
+              </span>
+            </p>
+          </address>
+        </div>
+      </div>
+
+      <div className="relative border-t border-white/10">
+        <div className="container-site flex flex-col items-center justify-between gap-3 py-6 text-center text-xs text-white/50 md:flex-row md:text-left">
+          <p>
+            © {ano} {site.nome} · {site.arquidiocese}
+          </p>
+          <p className="inline-flex items-center gap-2">
             Feito com
-            <Heart size={12} className="fill-[#d9c58a] text-[#d9c58a]" />
+            <Heart size={12} className="fill-gold-400 text-gold-400" aria-label="amor" />
             para nossa comunidade
-          </span>
+          </p>
         </div>
       </div>
     </footer>

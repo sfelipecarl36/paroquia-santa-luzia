@@ -1,33 +1,38 @@
-import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useState, type ReactNode } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import {
-  ArrowLeft,
   Bold,
-  Italic,
-  List,
-  ListOrdered,
-  Link as LinkIcon,
   Heading2,
   ImagePlus,
+  Italic,
+  Link as LinkIcon,
+  List,
+  ListOrdered,
+  Quote,
+  Redo2,
   Save,
   Send,
   Star,
+  Undo2,
+  Unlink,
   X,
-  LoaderCircle,
 } from 'lucide-react'
 
-import { useEditor, EditorContent } from '@tiptap/react'
+import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import LinkExtension from '@tiptap/extension-link'
 
 import {
   buscarNoticia,
+  enviarImagemNoticia,
   gerarSlug,
   salvarNoticia,
-  enviarImagemNoticia,
 } from '../../services/noticiasService'
 
-import AdminSidebar from '../../components/AdminSidebar'
+import AdminLayout from '../../components/layout/AdminLayout'
+import Alert from '../../components/ui/Alert'
+import { Modal } from '../../components/ui/Dialog'
+import { LoadingState } from '../../components/ui/States'
 
 const categorias = [
   'Comunicados',
@@ -61,6 +66,9 @@ export default function NoticiaForm() {
 
   const [conteudoCarregado, setConteudoCarregado] = useState('')
 
+  const [linkAberto, setLinkAberto] = useState(false)
+  const [linkUrl, setLinkUrl] = useState('')
+
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -76,8 +84,28 @@ export default function NoticiaForm() {
     editorProps: {
       attributes: {
         class: 'news-editor-content',
+        'aria-label': 'Conteúdo da notícia',
+        'aria-multiline': 'true',
+        role: 'textbox',
       },
     },
+  })
+
+  // No TipTap 3 o editor não re-renderiza a cada transação:
+  // o estado da barra de ferramentas é lido de forma reativa aqui.
+  const ativo = useEditorState({
+    editor,
+    selector: ({ editor: e }) => ({
+      bold: e?.isActive('bold') ?? false,
+      italic: e?.isActive('italic') ?? false,
+      heading: e?.isActive('heading', { level: 2 }) ?? false,
+      bulletList: e?.isActive('bulletList') ?? false,
+      orderedList: e?.isActive('orderedList') ?? false,
+      blockquote: e?.isActive('blockquote') ?? false,
+      link: e?.isActive('link') ?? false,
+      podeDesfazer: e?.can().undo() ?? false,
+      podeRefazer: e?.can().redo() ?? false,
+    }),
   })
 
   useEffect(() => {
@@ -129,6 +157,12 @@ export default function NoticiaForm() {
 
     editor.commands.setContent(conteudoCarregado)
   }, [editor, conteudoCarregado])
+
+  // Libera a URL temporária da prévia ao trocar ou remover a imagem.
+  useEffect(() => {
+    if (!imagem.startsWith('blob:')) return
+    return () => URL.revokeObjectURL(imagem)
+  }, [imagem])
 
   function handleTitulo(value: string) {
     setTitulo(value)
@@ -218,284 +252,369 @@ export default function NoticiaForm() {
     }
   }
 
-  function adicionarLink() {
-    const url = window.prompt('Informe o endereço do link:')
+  function abrirLink() {
+    if (!editor) return
+    setLinkUrl((editor.getAttributes('link').href as string | undefined) ?? '')
+    setLinkAberto(true)
+  }
 
-    if (!url || !editor) return
+  function aplicarLink() {
+    const url = linkUrl.trim()
 
-    const urlValida = /^https?:\/\//i.test(url)
-      ? url
-      : `https://${url}`
+    if (!url || !editor) {
+      setLinkAberto(false)
+      return
+    }
+
+    const urlValida = /^https?:\/\//i.test(url) ? url : `https://${url}`
 
     editor.chain().focus().extendMarkRange('link').setLink({
       href: urlValida,
     }).run()
+
+    setLinkAberto(false)
   }
 
   if (carregando) {
-    return <div className="admin-loading">Carregando notícia...</div>
+    return (
+      <AdminLayout
+        eyebrow="Gerenciamento de conteúdo"
+        title="Editar notícia"
+        back={{ to: '/admin/noticias', label: 'Voltar às notícias' }}
+      >
+        <LoadingState label="Carregando notícia..." />
+      </AdminLayout>
+    )
   }
 
   return (
-    <div className="admin-layout">
-      <AdminSidebar />
-
-      <main className="admin-main">
-        <header className="admin-topbar">
-          <div>
-            <span>GERENCIAMENTO DE CONTEÚDO</span>
-            <h1>{editando ? 'Editar notícia' : 'Nova notícia'}</h1>
-          </div>
-
-          <Link to="/admin/noticias" className="admin-view-site">
-            <ArrowLeft size={17} />
-            Voltar
-          </Link>
-        </header>
-
-        <form
-          className="news-form"
-          onSubmit={(e) => e.preventDefault()}
-        >
-          <div className="news-form-main">
-            <section className="admin-content-card">
-              <div className="news-form-heading">
-                <h2>Informações da publicação</h2>
-                <p>Preencha os dados principais da notícia.</p>
-              </div>
-
-              <label className="news-label" htmlFor="news-title">
-                Título da notícia *
-              </label>
-
-              <input
-                id="news-title"
-                className="news-input news-title-input"
-                placeholder="Ex.: Celebração da Festa de Santa Luzia"
-                value={titulo}
-                onChange={(e) => handleTitulo(e.target.value)}
-                maxLength={180}
-                required
-              />
-
-              <label className="news-label" htmlFor="news-slug">
-                Endereço da notícia (slug)
-              </label>
-
-              <div className="news-slug-field">
-                <span>/noticias/</span>
+    <AdminLayout
+      eyebrow="Gerenciamento de conteúdo"
+      title={editando ? 'Editar notícia' : 'Nova notícia'}
+      back={{ to: '/admin/noticias', label: 'Voltar às notícias' }}
+    >
+      <form
+        className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start"
+        onSubmit={(e) => e.preventDefault()}
+      >
+        <div className="min-w-0 space-y-6">
+          <Painel titulo="Informações da publicação" descricao="Preencha os dados principais da notícia.">
+            <div className="space-y-5">
+              <div className="field">
+                <label className="label" htmlFor="news-title">
+                  Título da notícia <span className="text-wine-700" aria-hidden="true">*</span>
+                </label>
                 <input
-                  id="news-slug"
-                  value={slug}
-                  onChange={(e) => setSlug(gerarSlug(e.target.value))}
+                  id="news-title"
+                  className="input font-display !text-2xl !font-semibold"
+                  placeholder="Ex.: Celebração da Festa de Santa Luzia"
+                  value={titulo}
+                  onChange={(e) => handleTitulo(e.target.value)}
+                  maxLength={180}
+                  required
                 />
               </div>
 
-              <label className="news-label" htmlFor="news-summary">
-                Resumo
-              </label>
-
-              <textarea
-                id="news-summary"
-                className="news-input news-summary"
-                placeholder="Escreva uma breve apresentação da notícia..."
-                value={resumo}
-                onChange={(e) => setResumo(e.target.value)}
-                maxLength={300}
-                rows={3}
-              />
-
-              <div className="news-character-count">
-                {resumo.length}/300 caracteres
-              </div>
-            </section>
-
-            <section className="admin-content-card news-editor-card">
-              <div className="news-form-heading">
-                <h2>Conteúdo da notícia</h2>
-                <p>Escreva o texto que será apresentado aos visitantes.</p>
+              <div className="field">
+                <label className="label" htmlFor="news-slug">
+                  Endereço da notícia <span className="label-hint">(slug)</span>
+                </label>
+                <div className="flex overflow-hidden rounded-[var(--radius-md)] border border-stone bg-white focus-within:border-pine-700 focus-within:ring-2 focus-within:ring-pine-700/15">
+                  <span className="flex items-center border-r border-sand bg-parchment px-3 text-sm text-ink-mute">
+                    /noticias/
+                  </span>
+                  <input
+                    id="news-slug"
+                    className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm outline-none"
+                    value={slug}
+                    onChange={(e) => setSlug(gerarSlug(e.target.value))}
+                    aria-describedby="slug-ajuda"
+                  />
+                </div>
+                <p id="slug-ajuda" className="help">Gerado a partir do título. Use apenas letras, números e hífens.</p>
               </div>
 
-              <div className="news-toolbar">
-                <button
-                  type="button"
-                  title="Negrito"
-                  className={editor?.isActive('bold') ? 'selected' : ''}
-                  onClick={() => editor?.chain().focus().toggleBold().run()}
-                >
-                  <Bold size={18} />
-                </button>
+              <div className="field">
+                <label className="label" htmlFor="news-summary">Resumo</label>
+                <textarea
+                  id="news-summary"
+                  className="input"
+                  placeholder="Escreva uma breve apresentação da notícia..."
+                  value={resumo}
+                  onChange={(e) => setResumo(e.target.value)}
+                  maxLength={300}
+                  rows={3}
+                  aria-describedby="resumo-contagem"
+                />
+                <p id="resumo-contagem" className="help text-right" aria-live="polite">
+                  {resumo.length}/300 caracteres
+                </p>
+              </div>
+            </div>
+          </Painel>
 
-                <button
-                  type="button"
-                  title="Itálico"
-                  className={editor?.isActive('italic') ? 'selected' : ''}
-                  onClick={() => editor?.chain().focus().toggleItalic().run()}
-                >
-                  <Italic size={18} />
-                </button>
+          <Painel titulo="Conteúdo da notícia" descricao="Escreva o texto que será apresentado aos visitantes." semPadding>
+            <div
+              role="toolbar"
+              aria-label="Formatação do texto"
+              className="sticky top-[57px] z-10 flex flex-wrap items-center gap-1 border-y border-sand bg-parchment/95 px-3 py-2 backdrop-blur lg:top-0"
+            >
+              <BotaoFerramenta rotulo="Negrito" ativo={ativo?.bold} onClick={() => editor?.chain().focus().toggleBold().run()}>
+                <Bold size={17} aria-hidden="true" />
+              </BotaoFerramenta>
+              <BotaoFerramenta rotulo="Itálico" ativo={ativo?.italic} onClick={() => editor?.chain().focus().toggleItalic().run()}>
+                <Italic size={17} aria-hidden="true" />
+              </BotaoFerramenta>
+              <BotaoFerramenta rotulo="Subtítulo" ativo={ativo?.heading} onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}>
+                <Heading2 size={17} aria-hidden="true" />
+              </BotaoFerramenta>
 
-                <button
-                  type="button"
-                  title="Título"
-                  className={editor?.isActive('heading', { level: 2 }) ? 'selected' : ''}
-                  onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}
-                >
-                  <Heading2 size={18} />
-                </button>
+              <span className="mx-1 h-5 w-px bg-stone" aria-hidden="true" />
 
-                <span />
+              <BotaoFerramenta rotulo="Lista" ativo={ativo?.bulletList} onClick={() => editor?.chain().focus().toggleBulletList().run()}>
+                <List size={17} aria-hidden="true" />
+              </BotaoFerramenta>
+              <BotaoFerramenta rotulo="Lista numerada" ativo={ativo?.orderedList} onClick={() => editor?.chain().focus().toggleOrderedList().run()}>
+                <ListOrdered size={17} aria-hidden="true" />
+              </BotaoFerramenta>
+              <BotaoFerramenta rotulo="Citação" ativo={ativo?.blockquote} onClick={() => editor?.chain().focus().toggleBlockquote().run()}>
+                <Quote size={17} aria-hidden="true" />
+              </BotaoFerramenta>
 
-                <button
-                  type="button"
-                  title="Lista"
-                  className={editor?.isActive('bulletList') ? 'selected' : ''}
-                  onClick={() => editor?.chain().focus().toggleBulletList().run()}
-                >
-                  <List size={18} />
-                </button>
+              <span className="mx-1 h-5 w-px bg-stone" aria-hidden="true" />
 
-                <button
-                  type="button"
-                  title="Lista numerada"
-                  className={editor?.isActive('orderedList') ? 'selected' : ''}
-                  onClick={() => editor?.chain().focus().toggleOrderedList().run()}
-                >
-                  <ListOrdered size={18} />
-                </button>
+              <BotaoFerramenta rotulo="Adicionar link" ativo={ativo?.link} onClick={abrirLink}>
+                <LinkIcon size={17} aria-hidden="true" />
+              </BotaoFerramenta>
+              {ativo?.link && (
+                <BotaoFerramenta rotulo="Remover link" onClick={() => editor?.chain().focus().extendMarkRange('link').unsetLink().run()}>
+                  <Unlink size={17} aria-hidden="true" />
+                </BotaoFerramenta>
+              )}
 
-                <button
-                  type="button"
-                  title="Adicionar link"
-                  className={editor?.isActive('link') ? 'selected' : ''}
-                  onClick={adicionarLink}
+              <span className="ml-auto flex gap-1">
+                <BotaoFerramenta rotulo="Desfazer" desativado={!ativo?.podeDesfazer} onClick={() => editor?.chain().focus().undo().run()}>
+                  <Undo2 size={17} aria-hidden="true" />
+                </BotaoFerramenta>
+                <BotaoFerramenta rotulo="Refazer" desativado={!ativo?.podeRefazer} onClick={() => editor?.chain().focus().redo().run()}>
+                  <Redo2 size={17} aria-hidden="true" />
+                </BotaoFerramenta>
+              </span>
+            </div>
+
+            <EditorContent editor={editor} />
+          </Painel>
+        </div>
+
+        <aside className="space-y-6 xl:sticky xl:top-8">
+          <Painel titulo="Publicação" descricao="Defina as opções da notícia.">
+            <div className="space-y-5">
+              <div className="field">
+                <label className="label" htmlFor="news-category">Categoria</label>
+                <select
+                  id="news-category"
+                  className="input"
+                  value={categoria}
+                  onChange={(e) => setCategoria(e.target.value)}
                 >
-                  <LinkIcon size={18} />
-                </button>
+                  {categorias.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
               </div>
 
-              <EditorContent editor={editor} />
-            </section>
-          </div>
-
-          <aside className="news-form-sidebar">
-            <section className="admin-content-card">
-              <div className="news-form-heading">
-                <h2>Publicação</h2>
-                <p>Defina as opções da notícia.</p>
-              </div>
-
-              <label className="news-label" htmlFor="news-category">
-                Categoria
-              </label>
-
-              <select
-                id="news-category"
-                className="news-input"
-                value={categoria}
-                onChange={(e) => setCategoria(e.target.value)}
-              >
-                {categorias.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-
-              <label className="news-featured">
+              <label className="check">
                 <input
                   type="checkbox"
                   checked={destaque}
                   onChange={(e) => setDestaque(e.target.checked)}
                 />
-
                 <span>
-                  <Star size={17} />
-                  Destacar na página inicial
+                  <span className="flex items-center gap-2 text-sm font-semibold text-ink">
+                    <Star size={15} aria-hidden="true" className="text-gold-600" />
+                    Destacar na página inicial
+                  </span>
+                  <span className="mt-1 block text-xs text-ink-mute">
+                    Aparece na seção de notícias da home.
+                  </span>
                 </span>
               </label>
 
-              <div className="news-current-status">
-                Status atual:
-                <strong className={`admin-status ${status}`}>
+              <div className="flex items-center justify-between rounded-[var(--radius-md)] bg-parchment px-4 py-3 text-sm text-ink-soft">
+                Status atual
+                <span className={`badge badge-dot ${status === 'publicada' ? 'badge-success' : 'badge-warning'}`}>
                   {status === 'publicada' ? 'Publicada' : 'Rascunho'}
-                </strong>
+                </span>
               </div>
 
-              <button
-                type="button"
-                className="news-save-draft"
-                disabled={salvando}
-                onClick={() => handleSalvar('rascunho')}
-              >
-                <Save size={17} />
-                Salvar rascunho
-              </button>
-
-              <button
-                type="button"
-                className="login-submit news-publish-button"
-                disabled={salvando}
-                onClick={() => handleSalvar('publicada')}
-              >
-                {salvando ? (
-                  <LoaderCircle size={17} className="news-spinner" />
-                ) : (
-                  <Send size={17} />
-                )}
-                {salvando ? 'Salvando...' : 'Publicar notícia'}
-              </button>
-            </section>
-
-            <section className="admin-content-card">
-              <div className="news-form-heading">
-                <h2>Imagem de capa</h2>
-                <p>Imagem principal da publicação.</p>
-              </div>
-
-              <label className="news-image-upload">
-                {imagem ? (
-                  <img src={imagem} alt="Prévia da capa" />
-                ) : (
-                  <div>
-                    <ImagePlus size={32} />
-                    <strong>Adicionar imagem</strong>
-                    <span>JPG, PNG ou WEBP</span>
-                    <small>Máximo de 5 MB</small>
-                  </div>
-                )}
-
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={(e) => selecionarImagem(e.target.files?.[0])}
-                  hidden
-                />
-              </label>
-
-              {imagem && (
+              <div className="grid gap-3">
                 <button
                   type="button"
-                  className="news-remove-image"
-                  onClick={() => {
-                    setImagem('')
-                    setArquivo(null)
-                  }}
+                  className="btn btn-block"
+                  disabled={salvando}
+                  onClick={() => handleSalvar('publicada')}
                 >
-                  <X size={15} />
-                  Remover imagem
+                  {salvando ? (
+                    <span className="spinner h-4 w-4 border-white/40 border-t-white" aria-hidden="true" />
+                  ) : (
+                    <Send size={16} aria-hidden="true" />
+                  )}
+                  {salvando ? 'Salvando...' : 'Publicar notícia'}
                 </button>
-              )}
-            </section>
-          </aside>
+                <button
+                  type="button"
+                  className="btn btn-subtle btn-block"
+                  disabled={salvando}
+                  onClick={() => handleSalvar('rascunho')}
+                >
+                  <Save size={16} aria-hidden="true" />
+                  Salvar rascunho
+                </button>
+              </div>
 
-          {(erro || sucesso) && (
-            <div className={`news-feedback ${erro ? 'error' : 'success'}`}>
-              {erro || sucesso}
+              <div aria-live="polite">
+                {erro && <Alert tone="error">{erro}</Alert>}
+                {sucesso && <Alert tone="success">{sucesso}</Alert>}
+              </div>
             </div>
-          )}
+          </Painel>
+
+          <Painel titulo="Imagem de capa" descricao="Imagem principal da publicação.">
+            <label className="group relative flex aspect-[16/10] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-[var(--radius-md)] border border-dashed border-stone bg-parchment text-center transition-colors focus-within:border-pine-700 hover:border-pine-700">
+              {imagem ? (
+                <>
+                  <img src={imagem} alt="Prévia da capa" className="absolute inset-0 h-full w-full object-cover" />
+                  <span className="absolute inset-x-0 bottom-0 bg-pine-950/70 py-2 text-xs font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
+                    Trocar imagem
+                  </span>
+                </>
+              ) : (
+                <span className="flex flex-col items-center px-4 text-ink-mute">
+                  <ImagePlus size={28} aria-hidden="true" className="text-gold-600" />
+                  <span className="mt-3 text-sm font-semibold text-ink">Adicionar imagem</span>
+                  <span className="mt-1 text-xs">JPG, PNG ou WEBP · máximo de 5 MB</span>
+                </span>
+              )}
+
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => selecionarImagem(e.target.files?.[0])}
+                className="sr-only"
+                aria-label={imagem ? 'Trocar imagem de capa' : 'Adicionar imagem de capa'}
+              />
+            </label>
+
+            {imagem && (
+              <button
+                type="button"
+                className="btn btn-danger-soft btn-sm mt-3"
+                onClick={() => {
+                  setImagem('')
+                  setArquivo(null)
+                }}
+              >
+                <X size={14} aria-hidden="true" />
+                Remover imagem
+              </button>
+            )}
+          </Painel>
+        </aside>
+      </form>
+
+      <Modal
+        open={linkAberto}
+        onClose={() => setLinkAberto(false)}
+        title="Adicionar link"
+        description="O link será aplicado ao texto selecionado e abrirá em nova aba."
+        size="sm"
+        footer={
+          <>
+            <button type="button" className="btn btn-subtle btn-square" onClick={() => setLinkAberto(false)}>
+              Cancelar
+            </button>
+            <button type="submit" form="form-link" className="btn btn-square">
+              Aplicar link
+            </button>
+          </>
+        }
+      >
+        <form
+          id="form-link"
+          onSubmit={(e) => {
+            e.preventDefault()
+            aplicarLink()
+          }}
+        >
+          <div className="field">
+            <label htmlFor="link-url" className="label">Endereço do link</label>
+            <input
+              id="link-url"
+              type="text"
+              inputMode="url"
+              className="input"
+              placeholder="https://"
+              value={linkUrl}
+              onChange={(e) => setLinkUrl(e.target.value)}
+              data-autofocus
+            />
+          </div>
         </form>
-      </main>
-    </div>
+      </Modal>
+    </AdminLayout>
+  )
+}
+
+function Painel({
+  titulo,
+  descricao,
+  semPadding = false,
+  children,
+}: {
+  titulo: string
+  descricao: string
+  semPadding?: boolean
+  children: ReactNode
+}) {
+  return (
+    <section className="card overflow-hidden">
+      <div className="px-6 pb-4 pt-6">
+        <h2 className="heading heading-sm">{titulo}</h2>
+        <p className="mt-1 text-sm text-ink-mute">{descricao}</p>
+      </div>
+      <div className={semPadding ? '' : 'px-6 pb-6'}>{children}</div>
+    </section>
+  )
+}
+
+function BotaoFerramenta({
+  rotulo,
+  ativo = false,
+  desativado = false,
+  onClick,
+  children,
+}: {
+  rotulo: string
+  ativo?: boolean
+  desativado?: boolean
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      title={rotulo}
+      aria-label={rotulo}
+      aria-pressed={ativo}
+      disabled={desativado}
+      onClick={onClick}
+      className={`flex h-9 w-9 items-center justify-center rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
+        ativo ? 'bg-pine-900 text-gold-300' : 'text-ink-soft hover:bg-white hover:text-ink'
+      }`}
+    >
+      {children}
+    </button>
   )
 }

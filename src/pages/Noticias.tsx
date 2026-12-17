@@ -1,29 +1,69 @@
-
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  ArrowRight,
-  ArrowUpRight,
-  CalendarDays,
-  Church,
-  Search,
-  ChevronLeft,
-  ChevronRight,
-  SlidersHorizontal,
-  X,
-} from 'lucide-react'
+import { ArrowUpRight, Church, Newspaper, Search, X } from 'lucide-react'
 
-import Header from '../components/Header'
-import Footer from '../components/Footer'
+import SEO from '../components/SEO'
+import PageHero from '../components/ui/PageHero'
+import Pagination from '../components/ui/Pagination'
+import { EmptyState, ErrorState } from '../components/ui/States'
+import { dataDaNoticia, formatarDataCurta, plural } from '../lib/format'
 import { listarNoticiasPublicas, type Noticia } from '../services/noticiasService'
 
 const NOTICIAS_POR_PAGINA = 9
 
-type Ordenacao =
-  | 'recentes'
-  | 'antigas'
-  | 'az'
-  | 'za'
+type Ordenacao = 'recentes' | 'antigas' | 'az' | 'za'
+
+function NoticiaCard({ noticia, index }: { noticia: Noticia; index: number }) {
+  const data = dataDaNoticia(noticia)
+
+  return (
+    <article
+      className="group flex flex-col"
+      data-reveal="up"
+      style={{ '--reveal-delay': `${(index % 3) * 90}ms` } as React.CSSProperties}
+    >
+      <Link to={`/noticias/${noticia.slug}`} className="flex h-full flex-col">
+        <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-linen">
+          {noticia.imagem_capa ? (
+            <img
+              src={noticia.imagem_capa}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover transition duration-[1.2s] ease-[var(--ease-out-expo)] group-hover:scale-[1.05]"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center text-gold-600">
+              <Church size={40} aria-hidden="true" />
+            </div>
+          )}
+          <span className="badge absolute left-4 top-4 bg-ivory/95 text-pine-800 backdrop-blur">
+            {noticia.categoria}
+          </span>
+        </div>
+
+        <div className="flex flex-1 flex-col pt-5">
+          <p className="meta text-[11px]">
+            <time dateTime={data}>{formatarDataCurta(data)}</time>
+          </p>
+          <h3 className="heading mt-2.5 text-[1.55rem] leading-snug transition-colors group-hover:text-pine-700">
+            {noticia.titulo}
+          </h3>
+          {noticia.resumo && (
+            <p className="mt-3 line-clamp-3 text-[15px] leading-7 text-ink-soft">{noticia.resumo}</p>
+          )}
+          <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-pine-700">
+            Ler notícia
+            <ArrowUpRight
+              size={15}
+              aria-hidden="true"
+              className="transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            />
+          </span>
+        </div>
+      </Link>
+    </article>
+  )
+}
 
 export default function Noticias() {
   const [noticias, setNoticias] = useState<Noticia[]>([])
@@ -31,258 +71,182 @@ export default function Noticias() {
   const [error, setError] = useState(false)
 
   const [pesquisa, setPesquisa] = useState('')
+  const [categoria, setCategoria] = useState('todas')
   const [ordenacao, setOrdenacao] = useState<Ordenacao>('recentes')
   const [paginaAtual, setPaginaAtual] = useState(1)
 
-  useEffect(() => {
-    async function carregarNoticias() {
-      try {
-        const resultado = await listarNoticiasPublicas()
-
-        const publicadas = resultado.filter(
-          (noticia) => noticia.status === 'publicada'
-        )
-
-        setNoticias(publicadas)
-      } catch (err) {
-        console.error('Erro ao carregar notícias:', err)
-        setError(true)
-      } finally {
-        setLoading(false)
-      }
+  const carregar = useCallback(async () => {
+    setLoading(true)
+    setError(false)
+    try {
+      const resultado = await listarNoticiasPublicas()
+      setNoticias(resultado.filter((n) => n.status === 'publicada'))
+    } catch (err) {
+      console.error('Erro ao carregar notícias:', err)
+      setError(true)
+    } finally {
+      setLoading(false)
     }
-
-    void carregarNoticias()
   }, [])
 
-  const noticiasFiltradas = useMemo(() => {
+  useEffect(() => {
+    void carregar()
+  }, [carregar])
+
+  const categorias = useMemo(
+    () => Array.from(new Set(noticias.map((n) => n.categoria).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'pt-BR')),
+    [noticias],
+  )
+
+  const filtradas = useMemo(() => {
     const termo = pesquisa.trim().toLocaleLowerCase('pt-BR')
 
-    const resultado = noticias.filter((noticia) => {
+    const resultado = noticias.filter((n) => {
+      if (categoria !== 'todas' && n.categoria !== categoria) return false
       if (!termo) return true
-
       return (
-        noticia.titulo.toLocaleLowerCase('pt-BR').includes(termo) ||
-        (noticia.resumo || '').toLocaleLowerCase('pt-BR').includes(termo) ||
-        (noticia.categoria || '').toLocaleLowerCase('pt-BR').includes(termo)
+        n.titulo.toLocaleLowerCase('pt-BR').includes(termo) ||
+        (n.resumo || '').toLocaleLowerCase('pt-BR').includes(termo) ||
+        (n.categoria || '').toLocaleLowerCase('pt-BR').includes(termo)
       )
     })
 
     resultado.sort((a, b) => {
-      if (ordenacao === 'az') {
-        return a.titulo.localeCompare(b.titulo, 'pt-BR')
-      }
-
-      if (ordenacao === 'za') {
-        return b.titulo.localeCompare(a.titulo, 'pt-BR')
-      }
-
-      const dataA = new Date(
-        a.publicada_em || a.created_at
-      ).getTime()
-
-      const dataB = new Date(
-        b.publicada_em || b.created_at
-      ).getTime()
-
-      if (ordenacao === 'antigas') {
-        return dataA - dataB
-      }
-
-      return dataB - dataA
+      if (ordenacao === 'az') return a.titulo.localeCompare(b.titulo, 'pt-BR')
+      if (ordenacao === 'za') return b.titulo.localeCompare(a.titulo, 'pt-BR')
+      const diff = new Date(dataDaNoticia(a)).getTime() - new Date(dataDaNoticia(b)).getTime()
+      return ordenacao === 'antigas' ? diff : -diff
     })
 
     return resultado
-  }, [noticias, pesquisa, ordenacao])
+  }, [noticias, pesquisa, categoria, ordenacao])
 
-  const totalPaginas = Math.ceil(
-    noticiasFiltradas.length / NOTICIAS_POR_PAGINA
-  )
+  const totalPaginas = Math.ceil(filtradas.length / NOTICIAS_POR_PAGINA)
+  const pagina = Math.min(paginaAtual, Math.max(totalPaginas, 1))
+  const visiveis = filtradas.slice((pagina - 1) * NOTICIAS_POR_PAGINA, pagina * NOTICIAS_POR_PAGINA)
 
-  const noticiasVisiveis = useMemo(() => {
-    const inicio = (paginaAtual - 1) * NOTICIAS_POR_PAGINA
-
-    return noticiasFiltradas.slice(
-      inicio,
-      inicio + NOTICIAS_POR_PAGINA
-    )
-  }, [noticiasFiltradas, paginaAtual])
-
-  useEffect(() => {
-    setPaginaAtual(1)
-  }, [pesquisa, ordenacao])
-
-  useEffect(() => {
-    if (totalPaginas > 0 && paginaAtual > totalPaginas) {
-      setPaginaAtual(totalPaginas)
-    }
-  }, [paginaAtual, totalPaginas])
+  const filtrosAtivos = Boolean(pesquisa) || categoria !== 'todas' || ordenacao !== 'recentes'
 
   function limparFiltros() {
     setPesquisa('')
+    setCategoria('todas')
     setOrdenacao('recentes')
     setPaginaAtual(1)
   }
 
-  function irParaPagina(pagina: number) {
-    if (pagina < 1 || pagina > totalPaginas) return
-
-    setPaginaAtual(pagina)
-
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    })
+  function irParaPagina(p: number) {
+    if (p < 1 || p > totalPaginas) return
+    setPaginaAtual(p)
+    document.getElementById('lista-noticias')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
-
-  const inicioResultado =
-    noticiasFiltradas.length === 0
-      ? 0
-      : (paginaAtual - 1) * NOTICIAS_POR_PAGINA + 1
-
-  const fimResultado = Math.min(
-    paginaAtual * NOTICIAS_POR_PAGINA,
-    noticiasFiltradas.length
-  )
 
   return (
     <>
-      <Header />
+      <SEO
+        title="Notícias"
+        description="Acompanhe os acontecimentos, celebrações, eventos e comunicados da Paróquia Santa Luzia do Bom Futuro, em Belém do Pará."
+      />
 
-      <main className="min-h-screen bg-[#fffdf8]">
-        <section className="bg-[#173d2b] px-6 py-20 text-white md:py-28">
-          <div className="mx-auto max-w-6xl">
-            <span className="mb-5 block text-sm font-semibold tracking-[0.2em] text-[#d9c58a]">
-              VIDA EM COMUNIDADE
-            </span>
+      <PageHero
+        eyebrow="Vida em comunidade"
+        breadcrumb="Notícias"
+        title={
+          <>
+            Notícias da <em>nossa comunidade.</em>
+          </>
+        }
+        description="Acompanhe os acontecimentos, celebrações e comunicados da Paróquia Santa Luzia do Bom Futuro."
+      />
 
-            <h1 className="max-w-3xl text-4xl font-semibold leading-tight md:text-6xl">
-              Notícias da nossa{' '}
-              <em className="font-serif font-normal">
-                comunidade.
-              </em>
-            </h1>
-
-            <p className="mt-6 max-w-2xl text-base leading-8 text-white/80 md:text-lg">
-              Acompanhe os acontecimentos, celebrações e comunicados
-              da Paróquia Santa Luzia do Bom Futuro.
-            </p>
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-6xl px-6 py-16 md:py-20">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <span className="text-sm font-semibold tracking-widest text-[#9b7842]">
-                FIQUE POR DENTRO
-              </span>
-
-              <h2 className="mt-2 text-3xl font-semibold text-[#24352b] md:text-4xl">
-                Últimas publicações
-              </h2>
-
-              <p className="mt-2 text-sm text-gray-500">
-                Acompanhe as notícias e novidades da nossa paróquia.
-              </p>
-            </div>
-
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#315b40] transition hover:gap-3"
-            >
-              Voltar ao início
-              <ArrowRight size={17} />
-            </Link>
-          </div>
-
+      <section id="lista-noticias" className="section-tight scroll-mt-[var(--header-h)] bg-ivory">
+        <div className="container-site">
           {!loading && !error && noticias.length > 0 && (
-            <div className="mb-10 rounded-2xl border border-[#e9e4d8] bg-white p-5 shadow-sm md:p-6">
-              <div className="mb-5 flex items-center gap-2 text-[#173d2b]">
-                <SlidersHorizontal size={19} />
-
-                <h3 className="font-semibold">
-                  Pesquisar e filtrar notícias
-                </h3>
-              </div>
-
-
-              <div className="grid items-end gap-4 md:grid-cols-[minmax(0,1fr)_280px]">
-                <div>
-                  <label
-                    htmlFor="pesquisa-noticias"
-                    className="mb-2 block text-xs font-semibold uppercase tracking-wider text-gray-500"
-                  >
-                    Pesquisar
+            <div className="mb-12 border-b border-sand pb-8">
+              <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_220px_220px]">
+                <div className="field">
+                  <label htmlFor="pesquisa-noticias" className="sr-only">
+                    Pesquisar notícias
                   </label>
-
-                  <div className="relative">
-                    <Search
-                      size={19}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-                    />
-
+                  <div className="input-group">
+                    <Search size={17} aria-hidden="true" />
                     <input
                       id="pesquisa-noticias"
                       type="search"
                       value={pesquisa}
-                      onChange={(event) => setPesquisa(event.target.value)}
-                      placeholder="Pesquisar por título, resumo ou categoria..."
-                      className="h-[52px] w-full rounded-xl border border-[#e9e4d8] bg-[#fffdf8] pl-12 pr-11 text-sm text-[#24352b] outline-none transition placeholder:text-gray-400 focus:border-[#315b40] focus:ring-2 focus:ring-[#315b40]/10"
+                      onChange={(e) => {
+                        setPesquisa(e.target.value)
+                        setPaginaAtual(1)
+                      }}
+                      placeholder="Pesquisar por título, resumo ou categoria"
+                      className="input pr-11"
                     />
-
                     {pesquisa && (
                       <button
                         type="button"
                         onClick={() => setPesquisa('')}
                         aria-label="Limpar pesquisa"
-                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-2 text-ink-mute transition hover:bg-linen hover:text-ink"
                       >
-                        <X size={17} />
+                        <X size={16} aria-hidden="true" />
                       </button>
                     )}
                   </div>
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="ordenacao-noticias"
-                    className="mb-2 block text-xs font-semibold uppercase tracking-wider text-gray-500"
+                <div className="field">
+                  <label htmlFor="categoria-noticias" className="sr-only">
+                    Categoria
+                  </label>
+                  <select
+                    id="categoria-noticias"
+                    value={categoria}
+                    onChange={(e) => {
+                      setCategoria(e.target.value)
+                      setPaginaAtual(1)
+                    }}
+                    className="input"
                   >
+                    <option value="todas">Todas as categorias</option>
+                    {categorias.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="field">
+                  <label htmlFor="ordenacao-noticias" className="sr-only">
                     Ordenar por
                   </label>
-
                   <select
                     id="ordenacao-noticias"
                     value={ordenacao}
-                    onChange={(event) =>
-                      setOrdenacao(event.target.value as Ordenacao)
-                    }
-                    className="h-[52px] w-full rounded-xl border border-[#e9e4d8] bg-[#fffdf8] px-4 text-sm text-[#24352b] outline-none transition focus:border-[#315b40] focus:ring-2 focus:ring-[#315b40]/10"
+                    onChange={(e) => {
+                      setOrdenacao(e.target.value as Ordenacao)
+                      setPaginaAtual(1)
+                    }}
+                    className="input"
                   >
                     <option value="recentes">Mais recentes</option>
                     <option value="antigas">Mais antigas</option>
-                    <option value="az">Ordem alfabética (A–Z)</option>
-                    <option value="za">Ordem alfabética (Z–A)</option>
+                    <option value="az">Título (A–Z)</option>
+                    <option value="za">Título (Z–A)</option>
                   </select>
                 </div>
               </div>
 
-
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#eee9df] pt-4">
-                <p className="text-sm text-gray-500">
-                  {noticiasFiltradas.length}{' '}
-                  {noticiasFiltradas.length === 1
-                    ? 'notícia encontrada'
-                    : 'notícias encontradas'}
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm">
+                <p className="text-ink-mute" aria-live="polite">
+                  {plural(filtradas.length, 'notícia encontrada', 'notícias encontradas')}
                 </p>
-
-                {(pesquisa || ordenacao !== 'recentes') && (
+                {filtrosAtivos && (
                   <button
                     type="button"
                     onClick={limparFiltros}
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-[#315b40] transition hover:text-[#173d2b]"
+                    className="inline-flex items-center gap-1.5 font-semibold text-pine-700 transition hover:text-pine-900"
                   >
-                    <X size={15} />
+                    <X size={14} aria-hidden="true" />
                     Limpar filtros
                   </button>
                 )}
@@ -291,222 +255,57 @@ export default function Noticias() {
           )}
 
           {loading ? (
-            <div className="py-20 text-center">
-              <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-4 border-[#e9e4d8] border-t-[#315b40]" />
-
-              <p className="text-gray-500">
-                Carregando notícias...
-              </p>
+            <div className="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Carregando notícias">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i}>
+                  <div className="skeleton aspect-[16/10] rounded-xl" />
+                  <div className="skeleton mt-5 h-3 w-24" />
+                  <div className="skeleton mt-3 h-6 w-4/5" />
+                  <div className="skeleton mt-2 h-6 w-3/5" />
+                </div>
+              ))}
             </div>
           ) : error ? (
-            <div className="rounded-2xl border border-red-100 bg-red-50 px-6 py-16 text-center text-red-600">
-              <p>
-                Não foi possível carregar as notícias.
-                Tente novamente mais tarde.
-              </p>
-            </div>
+            <ErrorState message="Não foi possível carregar as notícias. Tente novamente mais tarde." onRetry={carregar} />
           ) : noticias.length === 0 ? (
-            <div className="rounded-2xl border border-[#e9e4d8] bg-white px-6 py-16 text-center">
-              <Church
-                className="mx-auto mb-4 text-[#9b7842]"
-                size={42}
-              />
-
-              <h3 className="text-xl font-semibold text-[#24352b]">
-                Ainda não há notícias publicadas
-              </h3>
-
-              <p className="mt-2 text-gray-500">
-                Em breve teremos novidades para compartilhar com você.
-              </p>
-            </div>
-          ) : noticiasFiltradas.length === 0 ? (
-            <div className="rounded-2xl border border-[#e9e4d8] bg-white px-6 py-16 text-center">
-              <Search
-                className="mx-auto mb-4 text-[#9b7842]"
-                size={42}
-              />
-
-              <h3 className="text-xl font-semibold text-[#24352b]">
-                Nenhuma notícia encontrada
-              </h3>
-
-              <p className="mt-2 text-gray-500">
-                Não encontramos notícias com esse termo de pesquisa.
-              </p>
-
-              <button
-                type="button"
-                onClick={limparFiltros}
-                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#173d2b] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#315b40]"
-              >
-                <X size={16} />
-                Limpar pesquisa e filtros
-              </button>
-            </div>
+            <EmptyState
+              icon={<Newspaper size={24} aria-hidden="true" />}
+              title="Ainda não há notícias publicadas"
+              description="Em breve teremos novidades para compartilhar com você."
+            />
+          ) : filtradas.length === 0 ? (
+            <EmptyState
+              icon={<Search size={24} aria-hidden="true" />}
+              title="Nenhuma notícia encontrada"
+              description="Não encontramos notícias com esses filtros. Tente outros termos."
+              action={
+                <button type="button" onClick={limparFiltros} className="btn btn-sm">
+                  <X size={15} aria-hidden="true" />
+                  Limpar pesquisa e filtros
+                </button>
+              }
+            />
           ) : (
             <>
-              <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-                {noticiasVisiveis.map((noticia) => (
-                  <article
-                    key={noticia.id}
-                    className="group overflow-hidden rounded-2xl border border-[#eee9df] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-                  >
-                    <Link
-                      to={`/noticias/${noticia.slug}`}
-                      className="block"
-                    >
-                      <div className="relative aspect-[16/10] overflow-hidden bg-[#eee9df]">
-                        {noticia.imagem_capa ? (
-                          <img
-                            src={noticia.imagem_capa}
-                            alt={noticia.titulo}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                          />
-                        ) : (
-                          <div className="flex h-full items-center justify-center text-[#9b7842]">
-                            <Church size={48} />
-                          </div>
-                        )}
-
-                        <span className="absolute bottom-4 left-4 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#315b40] shadow">
-                          {noticia.categoria}
-                        </span>
-                      </div>
-                    </Link>
-
-                    <div className="p-6">
-                      <span className="flex items-center gap-2 text-sm text-gray-500">
-                        <CalendarDays size={15} />
-
-                        {new Date(
-                          noticia.publicada_em || noticia.created_at
-                        ).toLocaleDateString('pt-BR')}
-                      </span>
-
-                      <h3 className="mt-4 text-xl font-semibold leading-snug text-[#24352b]">
-                        {noticia.titulo}
-                      </h3>
-
-                      {noticia.resumo && (
-                        <p className="mt-3 line-clamp-3 text-sm leading-7 text-gray-600">
-                          {noticia.resumo}
-                        </p>
-                      )}
-
-                      <Link
-                        to={`/noticias/${noticia.slug}`}
-                        className="mt-6 inline-flex items-center gap-2 font-semibold text-[#315b40] transition hover:gap-3"
-                      >
-                        Ler notícia
-                        <ArrowUpRight size={18} />
-                      </Link>
-                    </div>
-                  </article>
+              <div className="grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
+                {visiveis.map((noticia, index) => (
+                  <NoticiaCard key={noticia.id} noticia={noticia} index={index} />
                 ))}
               </div>
 
               {totalPaginas > 1 && (
-                <div className="mt-14 border-t border-[#e9e4d8] pt-8">
-                  <div className="mb-6 text-center text-sm text-gray-500">
-                    Exibindo{' '}
-                    <strong className="text-[#173d2b]">
-                      {inicioResultado}–{fimResultado}
-                    </strong>{' '}
-                    de{' '}
-                    <strong className="text-[#173d2b]">
-                      {noticiasFiltradas.length}
-                    </strong>{' '}
-                    notícias
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => irParaPagina(paginaAtual - 1)}
-                      disabled={paginaAtual === 1}
-                      aria-label="Página anterior"
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#e9e4d8] bg-white text-[#315b40] transition hover:bg-[#173d2b] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-[#315b40]"
-                    >
-                      <ChevronLeft size={20} />
-                    </button>
-
-                    {Array.from(
-                      { length: totalPaginas },
-                      (_, index) => index + 1
-                    )
-                      .filter((pagina) => {
-                        return (
-                          pagina === 1 ||
-                          pagina === totalPaginas ||
-                          Math.abs(pagina - paginaAtual) <= 1
-                        )
-                      })
-                      .map((pagina, index, paginas) => {
-                        const anterior = paginas[index - 1]
-                        const mostrarReticencias =
-                          anterior !== undefined &&
-                          pagina - anterior > 1
-
-                        return (
-                          <span
-                            key={pagina}
-                            className="contents"
-                          >
-                            {mostrarReticencias && (
-                              <span className="flex h-11 w-8 items-center justify-center text-gray-400">
-                                ...
-                              </span>
-                            )}
-
-                            <button
-                              type="button"
-                              onClick={() => irParaPagina(pagina)}
-                              aria-label={`Ir para a página ${pagina}`}
-                              aria-current={
-                                paginaAtual === pagina
-                                  ? 'page'
-                                  : undefined
-                              }
-                              className={`h-11 min-w-11 rounded-xl border px-3 text-sm font-semibold transition ${paginaAtual === pagina
-                                  ? 'border-[#173d2b] bg-[#173d2b] text-white'
-                                  : 'border-[#e9e4d8] bg-white text-[#315b40] hover:border-[#315b40] hover:bg-[#f5f3ec]'
-                                }`}
-                            >
-                              {pagina}
-                            </button>
-                          </span>
-                        )
-                      })}
-
-                    <button
-                      type="button"
-                      onClick={() => irParaPagina(paginaAtual + 1)}
-                      disabled={paginaAtual === totalPaginas}
-                      aria-label="Próxima página"
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#e9e4d8] bg-white text-[#315b40] transition hover:bg-[#173d2b] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-[#315b40]"
-                    >
-                      <ChevronRight size={20} />
-                    </button>
-                  </div>
+                <div className="mt-16 flex flex-col items-center gap-4 border-t border-sand pt-10">
+                  <Pagination paginaAtual={pagina} totalPaginas={totalPaginas} onChange={irParaPagina} rotulo="Páginas de notícias" />
+                  <p className="text-xs text-ink-mute">
+                    Exibindo {(pagina - 1) * NOTICIAS_POR_PAGINA + 1}–
+                    {Math.min(pagina * NOTICIAS_POR_PAGINA, filtradas.length)} de {filtradas.length}
+                  </p>
                 </div>
-              )}
-
-              {totalPaginas <= 1 && noticiasFiltradas.length > 0 && (
-                <p className="mt-10 pt-6 text-center text-sm text-gray-500">
-                  {noticiasFiltradas.length}{' '}
-                  {noticiasFiltradas.length === 1
-                    ? 'notícia publicada'
-                    : 'notícias publicadas'}
-                </p>
               )}
             </>
           )}
-        </section>
-      </main>
-
-      <Footer />
+        </div>
+      </section>
     </>
   )
 }
