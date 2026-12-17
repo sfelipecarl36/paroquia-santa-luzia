@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { listarNoticiasPublicas, type Noticia } from '../services/noticiasService'
 import {
   listarHorariosMissasPublicos,
@@ -17,7 +17,6 @@ import {
   ArrowUpRight,
   CalendarDays,
   Church,
-  Clock3,
   HandHeart,
   MapPin,
 } from 'lucide-react'
@@ -116,7 +115,7 @@ function Home() {
   const [secaoAtiva, setSecaoAtiva] = useState(0)
 
   useEffect(() => {
-    if (!( 'IntersectionObserver' in window)) return
+    if (!('IntersectionObserver' in window)) return
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -148,9 +147,13 @@ function Home() {
 
   const indiceHoje = new Date().getDay()
   const diaHoje = diasSemana[indiceHoje]
-  const diaAmanha = diasSemana[(indiceHoje + 1) % 7]
-  const existeHorarioHoje = horarios.some((horario) => horario.ativo && horario.dia_semana === diaHoje)
-  const diaEmDestaque = existeHorarioHoje ? diaHoje : diaAmanha
+
+  const formatarHora = (hora: string) => hora.slice(0, 5)
+
+  const minutosDoDia = (hora: string) => {
+    const [h, m] = hora.split(':')
+    return Number(h) * 60 + Number(m)
+  }
 
   useEffect(() => {
     async function carregarDoacoes() {
@@ -214,6 +217,33 @@ function Home() {
 
     void carregarHorarios()
   }, [])
+
+
+  /* Próxima celebração a partir do relógio e dos horários cadastrados */
+  const proxima = useMemo(() => {
+    if (horarios.length === 0) return null
+
+    const agora = new Date()
+    const minutosAgora = agora.getHours() * 60 + agora.getMinutes()
+
+    for (let deslocamento = 0; deslocamento <= 7; deslocamento++) {
+      const dia = diasSemana[(agora.getDay() + deslocamento) % 7]
+      const doDia = horarios
+        .filter((h) => h.dia_semana === dia)
+        .sort((a, b) => a.horario.localeCompare(b.horario))
+
+      const achado = doDia.find(
+        (h) => deslocamento > 0 || minutosDoDia(h.horario) > minutosAgora
+      )
+
+      if (achado) {
+        const quando =
+          deslocamento === 0 ? 'Hoje' : deslocamento === 1 ? 'Amanhã' : dia
+        return { horario: achado, quando }
+      }
+    }
+    return null
+  }, [horarios])
 
   return (
     <>
@@ -458,156 +488,99 @@ function Home() {
 
 
         {/* MISSAS */}
-        <section className="mass-section" id="missas">
-          <div className="section-heading" data-reveal="up">
-            <span className="section-eyebrow">
-              PARTICIPE CONOSCO
-            </span>
-
-            <h2>
-              Momentos de <em>oração e encontro.</em>
-            </h2>
-
-            <p>
-              Venha celebrar conosco. Será uma alegria receber você
-              em nossa comunidade.
+        <section id="missas" className="pz-section pz-mass">
+          <div className="pz-mass__head" data-reveal="up">
+            <div>
+              <p className="pz-kicker">Participe conosco</p>
+              <h2 className="pz-title">Momentos de oração e encontro.</h2>
+            </div>
+            <p className="pz-text">
+              Venha celebrar conosco. Será uma alegria receber você em nossa
+              comunidade.
             </p>
           </div>
 
           {loadingMass ? (
-            <div className="mass-card">
-              <div className="mass-icon">
-                <Church size={28} />
-              </div>
-
-              <div>
-                <span className="card-eyebrow">CELEBRAÇÕES</span>
-                <h3>Santa Missa</h3>
-                <p>Carregando os horários das celebrações...</p>
-              </div>
-
-              <div className="mass-schedule">
-                <Clock3 size={19} />
-                <span>Carregando...</span>
-              </div>
+            <div className="pz-state" role="status">
+              Carregando os horários das celebrações...
             </div>
           ) : errorMass ? (
-            <div className="mass-card">
-              <div className="mass-icon">
-                <Church size={28} />
-              </div>
-
-              <div>
-                <span className="card-eyebrow">CELEBRAÇÕES</span>
-                <h3>Santa Missa</h3>
-                <p>
-                  Não foi possível consultar os horários neste momento.
-                </p>
-              </div>
-
-              <Link
-                to="/missas"
-                className="round-link"
-                aria-label="Consultar horários"
-              >
-                <ArrowUpRight size={21} />
-              </Link>
+            <div className="pz-state" role="alert">
+              Não foi possível consultar os horários neste momento. Tente
+              novamente em instantes ou abra a página de horários.
             </div>
           ) : horarios.length === 0 ? (
-            <div className="mass-card">
-              <div className="mass-icon">
-                <Church size={28} />
-              </div>
-
-              <div>
-                <span className="card-eyebrow">CELEBRAÇÕES</span>
-                <h3>Santa Missa</h3>
-                <p>
-                  Os horários das celebrações serão divulgados em breve.
-                </p>
-              </div>
-
-              <div className="mass-schedule">
-                <Clock3 size={19} />
-                <span>Em atualização</span>
-              </div>
-
-              <Link
-                to="/missas"
-                className="round-link"
-                aria-label="Consultar horários"
-              >
-                <ArrowUpRight size={21} />
-              </Link>
+            <div className="pz-state">
+              Os horários das celebrações serão divulgados em breve.
             </div>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
-              {diasSemana.map((dia) => {
-                const horariosDoDia = horarios.filter(
-                  (horario) => horario.dia_semana === dia
-                )
+            <div className="pz-mass__grid">
+              {proxima && (
+                <div className="pz-next" data-reveal="left">
+                  <div>
+                    <p className="pz-next__label">Próxima celebração</p>
+                    <p className="pz-next__time">
+                      {formatarHora(proxima.horario.horario)}
+                    </p>
+                    <p className="pz-next__day">{proxima.quando}</p>
+                  </div>
+                  <p className="pz-next__what">
+                    <strong>{proxima.horario.celebracao}</strong>
+                    <span>
+                      <MapPin size={16} />
+                      {proxima.horario.local}
+                    </span>
+                  </p>
+                </div>
+              )}
 
-                if (horariosDoDia.length === 0) return null
+              <ol className="pz-week" data-reveal="right">
+                {diasSemana.map((dia) => {
+                  const doDia = horarios
+                    .filter((h) => h.dia_semana === dia)
+                    .sort((a, b) => a.horario.localeCompare(b.horario))
 
-                return (
-                  <article
-                    key={dia}
-                    data-reveal="up"
-                    style={{ transitionDelay: `${diasSemana.indexOf(dia) * 100}ms` }}
-                    className={`overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-300 ${dia === diaEmDestaque ? 'border-[#d9b76b] ring-2 ring-[#d9b76b]/35 shadow-md' : 'border-[#e9e6dc]'}`}
-                  >
-                    <div className={`flex items-center gap-3 px-5 py-4 ${dia === diaEmDestaque ? 'bg-[#f8efd9]' : 'bg-[#f2f5ef]'}`}>
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#173d2b] text-[#d9c58a]">
-                        <CalendarDays size={19} />
-                      </div>
+                  if (doDia.length === 0) return null
 
-                      <div className="flex min-w-0 flex-wrap items-center gap-2">
-                        <h3 className="font-semibold text-[#173d2b]">{dia}</h3>
-                        {dia === diaEmDestaque && (
-                          <span className="rounded-full bg-[#7f000e] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
-                            {existeHorarioHoje ? 'Hoje' : 'Amanhã'}
-                          </span>
-                        )}
-                      </div>
-                    </div>
+                  const ehHoje = dia === diaHoje
 
-                    <div className="divide-y divide-gray-100 px-5">
-                      {horariosDoDia.map((horario) => (
-                        <div
-                          key={horario.id}
-                          className="flex flex-wrap items-center justify-between gap-3 py-4"
-                        >
-                          <div>
-                            <h4 className="font-semibold text-gray-900">
+                  return (
+                    <li
+                      key={dia}
+                      className={`pz-week__row ${ehHoje ? 'is-today' : ''}`}
+                      aria-current={ehHoje ? 'date' : undefined}
+                    >
+                      <h3 className="pz-week__day">
+                        {dia}
+                        {ehHoje && <span className="pz-week__tag">Hoje</span>}
+                      </h3>
+
+                      <ul className="pz-week__items">
+                        {doDia.map((horario) => (
+                          <li key={horario.id}>
+                            <span className="pz-week__time">
+                              {formatarHora(horario.horario)}
+                            </span>
+                            <span>
                               {horario.celebracao}
-                            </h4>
-
-                            <p className="mt-1 flex items-center gap-1.5 text-sm text-gray-500">
-                              <MapPin size={14} />
-                              {horario.local}
-                            </p>
-                          </div>
-
-                          <div className="flex items-center gap-2 rounded-lg bg-[#f2f5ef] px-3 py-2 font-semibold text-[#173d2b]">
-                            <Clock3 size={17} />
-                            {horario.horario.slice(0, 5)}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </article>
-                )
-              })}
+                              <small>{horario.local}</small>
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  )
+                })}
+              </ol>
             </div>
           )}
 
-          <p className="information-note">
-            Os horários apresentados são os cadastrados pela administração
-            paroquial. Consulte a página completa para mais informações.
-          </p>
-
-          <div className="mt-6 text-center">
-            <Link to="/missas" className="text-link">
+          <div className="pz-mass__foot">
+            <p>
+              Os horários apresentados são os cadastrados pela administração
+              paroquial. Consulte a página completa para mais informações.
+            </p>
+            <Link to="/missas" className="pz-link">
               Consultar todos os horários
               <ArrowRight size={18} />
             </Link>
