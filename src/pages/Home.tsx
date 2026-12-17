@@ -23,9 +23,9 @@ import { linkWhatsApp, site } from '../config/site'
 import { pastorais } from '../data/pastorais'
 import { dataDaNoticia, diasSemana, formatarDataCurta, formatarHora } from '../lib/format'
 import { agruparPorDia, calcularProximaCelebracao } from '../lib/missas'
-import { listarNoticiasPublicas, type Noticia } from '../services/noticiasService'
-import { listarHorariosMissasPublicos, type HorarioMissa } from '../services/missasService'
-import { buscarConfiguracaoDoacoes, type ConfiguracaoDoacoes } from '../services/doacoesService'
+import type { Noticia } from '../services/noticiasService'
+import type { HorarioMissa } from '../services/missasService'
+import type { ConfiguracaoDoacoes } from '../services/doacoesService'
 
 const secoesHome = [
   { id: 'inicio', rotulo: 'Início' },
@@ -56,7 +56,14 @@ function useDadosHome() {
   useEffect(() => {
     let ativo = true
 
-    listarNoticiasPublicas()
+    // Os serviços (e o cliente do Supabase) são carregados sob demanda,
+    // fora do caminho crítico da primeira renderização.
+    const noticiasService = import('../services/noticiasService')
+    const missasService = import('../services/missasService')
+    const doacoesService = import('../services/doacoesService')
+
+    noticiasService
+      .then(({ listarNoticiasPublicas }) => listarNoticiasPublicas())
       .then((noticias) => {
         if (!ativo) return
         const destaques = noticias
@@ -74,7 +81,8 @@ function useDadosHome() {
       })
       .finally(() => ativo && setLoadingNews(false))
 
-    listarHorariosMissasPublicos()
+    missasService
+      .then(({ listarHorariosMissasPublicos }) => listarHorariosMissasPublicos())
       .then((dados) => ativo && setHorarios(dados.filter((h) => h.ativo)))
       .catch((error) => {
         console.error('Erro ao carregar horários das missas:', error)
@@ -82,7 +90,8 @@ function useDadosHome() {
       })
       .finally(() => ativo && setLoadingMass(false))
 
-    buscarConfiguracaoDoacoes()
+    doacoesService
+      .then(({ buscarConfiguracaoDoacoes }) => buscarConfiguracaoDoacoes())
       .then((dados) => ativo && setConfigDoacoes(dados))
       .catch((error) => console.error('Erro ao carregar configurações de doações:', error))
 
@@ -233,11 +242,33 @@ function Hero({
     const economizarDados =
       (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
 
-    if (reduzirMovimento || economizarDados) return
+    const conexaoLenta = ['slow-2g', '2g'].includes(
+      (navigator as Navigator & { connection?: { effectiveType?: string } }).connection?.effectiveType ?? '',
+    )
 
-    video.play().catch(() => {
-      // Reprodução automática bloqueada: o poster permanece visível.
-    })
+    // No celular o vídeo (11 MB) não inicia sozinho: fica a imagem, e o botão de play continua disponível.
+    const telaPequena = !window.matchMedia('(min-width: 768px)').matches
+
+    if (reduzirMovimento || economizarDados || conexaoLenta || telaPequena) return
+
+    // O vídeo só começa a baixar depois que a página terminou de carregar,
+    // para não disputar banda com a imagem e o conteúdo do topo.
+    let timer = 0
+    const iniciar = () => {
+      timer = window.setTimeout(() => {
+        video.play().catch(() => {
+          // Reprodução automática bloqueada: a imagem de fundo permanece visível.
+        })
+      }, 600)
+    }
+
+    if (document.readyState === 'complete') iniciar()
+    else window.addEventListener('load', iniciar, { once: true })
+
+    return () => {
+      window.removeEventListener('load', iniciar)
+      window.clearTimeout(timer)
+    }
   }, [])
 
   function alternarVideo() {
@@ -256,17 +287,28 @@ function Hero({
       id="inicio"
       className="on-dark relative isolate flex min-h-[calc(100svh-var(--header-h))] flex-col overflow-hidden bg-pine-950 text-white"
     >
-      <div className="absolute inset-0 -z-10" aria-hidden="true">
+      <div className="absolute inset-0 -z-10 [animation:slow-zoom_2.8s_var(--ease-out-expo)_both]" aria-hidden="true">
+        {/* Imagem responsiva: é o maior elemento da primeira dobra (pré-carregada no index.html). */}
+        <img
+          src="/images/interiorigreja-1024.webp"
+          srcSet="/images/interiorigreja-640.webp 640w, /images/interiorigreja-1024.webp 1024w, /images/interiorigreja-1600.webp 1600w"
+          sizes="100vw"
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
         <video
           ref={videoRef}
           muted
           loop
           playsInline
           preload="none"
-          poster="/images/interiorigreja.webp"
           onPlay={() => setTocando(true)}
           onPause={() => setTocando(false)}
-          className="h-full w-full object-cover [animation:slow-zoom_2.8s_var(--ease-out-expo)_both]"
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
+            tocando ? 'opacity-100' : 'opacity-0'
+          }`}
         >
           <source src="/videos/hero-paroquia.mp4" type="video/mp4" />
         </video>
@@ -411,11 +453,11 @@ function Boasvindas() {
           </div>
           <div className="absolute bottom-0 right-0 w-[52%] overflow-hidden rounded-xl border-[6px] border-ivory shadow-deep">
             <img
-              src="/images/interiorigreja.webp"
+              src="/images/interiorigreja-640.webp"
               alt="Interior da igreja durante celebração"
               loading="lazy"
-              width={1920}
-              height={1081}
+              width={640}
+              height={360}
               className="aspect-[4/3] w-full object-cover"
             />
           </div>

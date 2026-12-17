@@ -80,3 +80,12 @@ export function ErrorState({
     </div>
   )
 }
+
+/** Carregamento de tela inteira (rotas do painel). */
+export function TelaCarregando({ label }: { label?: string }) {
+  return (
+    <div className="flex min-h-dvh items-center justify-center bg-[#f6f4ee]">
+      <LoadingState label={label} />
+    </div>
+  )
+}

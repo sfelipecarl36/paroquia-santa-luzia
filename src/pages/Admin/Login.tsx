@@ -62,7 +62,7 @@ export default function Login() {
         className="relative hidden overflow-hidden bg-pine-950 text-white lg:flex lg:flex-col lg:justify-between lg:p-14"
       >
         <img
-          src="/images/interiorigreja.webp"
+          src="/images/interiorigreja-1024.webp"
           alt=""
           className="absolute inset-0 h-full w-full object-cover opacity-[0.18]"
         />

@@ -19,13 +19,22 @@
     <link rel="apple-touch-icon" href="/favicon.png" />
     <link rel="canonical" href="https://paroquiasantaluziadobomfuturo.com/" />
 
-    <!-- Fontes: conexão antecipada e carregamento não bloqueante -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap"
-    />
+    <!-- Fontes do próprio site: pré-carregadas para não atrasar o texto -->
+    <link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- Na página inicial, a imagem do topo é descoberta antes do JavaScript -->
+    <script>
+      if (location.pathname === '/') {
+        var l = document.createElement('link')
+        l.rel = 'preload'
+        l.as = 'image'
+        l.setAttribute('imagesrcset', '/images/interiorigreja-640.webp 640w, /images/interiorigreja-1024.webp 1024w, /images/interiorigreja-1600.webp 1600w')
+        l.setAttribute('imagesizes', '100vw')
+        l.setAttribute('fetchpriority', 'high')
+        document.head.appendChild(l)
+      }
+    </script>
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Paróquia Santa Luzia do Bom Futuro" />

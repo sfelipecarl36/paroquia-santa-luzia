@@ -52,13 +52,13 @@ export default function Missas() {
       <SEO
         title="Horários das missas"
         description="Confira os dias e horários das missas e celebrações da Paróquia Santa Luzia do Bom Futuro, no Parque Verde, em Belém do Pará."
-        image="/images/interiorigreja.webp"
+        image="/images/interiorigreja-1024.webp"
       />
 
       <PageHero
         eyebrow="Vida litúrgica"
         breadcrumb="Missas"
-        image="/images/interiorigreja.webp"
+        image="/images/interiorigreja-1024.webp"
         title={
           <>
             Um encontro <em>com a fé.</em>
