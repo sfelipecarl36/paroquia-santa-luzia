@@ -123,10 +123,10 @@ export default function Header() {
               <span className="block truncate font-display text-[1.95rem] font-semibold tracking-tight text-white transition-colors duration-300 group-hover:text-gold-200 lg:text-[2.1rem]">
                 Santa Luzia
               </span>
-              <span className="mt-1.5 block truncate text-[10px] font-semibold uppercase tracking-[0.08em] text-white/85 min-[400px]:text-[10.5px] min-[400px]:tracking-[0.14em] lg:text-[10px] lg:tracking-[0.22em]">
+              <span className="mt-0.5 block truncate pt-px text-[10px] leading-[1.45] font-semibold uppercase tracking-[0.08em] text-white/85 min-[400px]:text-[10.5px] min-[400px]:tracking-[0.14em] lg:text-[10px] lg:tracking-[0.22em]">
                 Paróquia do Bom Futuro
               </span>
-              <span className="mt-1 block truncate text-[10px] font-medium uppercase tracking-[0.08em] text-gold-300/90 min-[400px]:tracking-[0.14em] lg:text-[9px] lg:tracking-[0.22em]">
+              <span className="block truncate text-[10px] leading-[1.45] font-medium uppercase tracking-[0.08em] text-gold-300/90 min-[400px]:tracking-[0.14em] lg:text-[9px] lg:tracking-[0.22em]">
                 {site.arquidiocese}
               </span>
             </span>
