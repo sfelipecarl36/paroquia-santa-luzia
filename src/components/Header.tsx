@@ -45,7 +45,13 @@ export default function Header() {
   }, [])
 
   useEffect(() => {
-    const aoRolar = () => setScrolled(window.scrollY > 24)
+    // Histerese: o header é sticky, então ao encolher (~30px) a página se reajusta e o
+    // scrollY muda. Limites distantes para encolher e para expandir evitam que ele
+    // fique alternando ("tremendo") perto do topo.
+    const aoRolar = () => {
+      const y = window.scrollY
+      setScrolled((atual) => (atual ? y > 12 : y > 80))
+    }
     aoRolar()
     window.addEventListener('scroll', aoRolar, { passive: true })
     return () => window.removeEventListener('scroll', aoRolar)
