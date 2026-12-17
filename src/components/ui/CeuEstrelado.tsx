@@ -51,11 +51,11 @@ export function CeuEstrelado({ className = '' }: { className?: string }) {
 export function RaiosDeLuz({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`pointer-events-none absolute left-1/2 top-[-18%] h-[120%] w-[190%] -translate-x-1/2 mix-blend-screen [animation:rays-breathe_7s_ease-in-out_infinite] ${className}`}
+      className={`pointer-events-none absolute left-1/2 top-[-18%] h-[120%] w-[150%] -translate-x-1/2 [animation:rays-breathe_7s_ease-in-out_infinite] [will-change:opacity] ${className}`}
       aria-hidden="true"
       style={{
         background:
-          'repeating-conic-gradient(from 160deg at 50% 0%, rgb(255 238 205 / 0.16) 0deg 2.5deg, transparent 2.5deg 9deg)',
+          'repeating-conic-gradient(from 160deg at 50% 0%, rgb(255 238 205 / 0.13) 0deg 2.5deg, transparent 2.5deg 9deg)',
         maskImage: 'radial-gradient(60% 75% at 50% 0%, #000 0%, transparent 75%)',
         WebkitMaskImage: 'radial-gradient(60% 75% at 50% 0%, #000 0%, transparent 75%)',
       }}

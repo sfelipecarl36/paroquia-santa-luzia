@@ -66,7 +66,9 @@ export default function Header() {
     return () => window.removeEventListener('resize', fecharEmTelaLarga)
   }, [open])
 
-  const compacto = scrolled && !open
+  // Não muda de tamanho ao abrir o menu: o header é sticky, e uma mudança de altura
+  // empurraria a página inteira (e forçaria o celular a redesenhar tudo).
+  const compacto = scrolled
 
   return (
     <div ref={wrapperRef} className="on-dark sticky top-0 z-[100]">
