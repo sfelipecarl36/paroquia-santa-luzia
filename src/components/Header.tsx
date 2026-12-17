@@ -89,7 +89,7 @@ export default function Header() {
 
         <div
           className={`container-site flex items-center justify-between gap-3 transition-[padding] duration-500 ease-[var(--ease-out-expo)] ${
-            compacto ? 'py-2 lg:py-2' : 'py-3 lg:py-2.5'
+            compacto ? 'py-2.5 lg:py-2' : 'py-[18px] lg:py-2.5'
           }`}
         >
           {/* Marca */}

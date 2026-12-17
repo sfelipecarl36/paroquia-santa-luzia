@@ -17,6 +17,7 @@ import {
 import SEO from '../components/SEO'
 import { dadosEstruturadosParoquia } from '../lib/seo'
 import SectionHeading from '../components/ui/SectionHeading'
+import { Aureola, CeuEstrelado, RaiosDeLuz } from '../components/ui/CeuEstrelado'
 import { BrandIcon } from '../components/ui/SocialIcons'
 import { whatsappPath } from '../config/redes'
 import { linkWhatsApp, site } from '../config/site'
@@ -440,7 +441,7 @@ function Boasvindas() {
       <div className="container-site grid items-center gap-16 lg:grid-cols-[1.02fr_1fr] lg:gap-24">
         {/* Composição fotográfica */}
         <div className="relative mx-auto w-full max-w-[520px] pb-14 lg:mx-0" data-reveal="left">
-          <div className="arch absolute -left-4 -top-4 h-full w-[82%] border border-gold-500/50" aria-hidden="true" />
+          <div className="arch absolute -left-4 -top-4 bottom-10 w-[82%] border border-gold-500/50" aria-hidden="true" />
           <div className="arch relative aspect-[4/5] w-[82%] overflow-hidden bg-linen shadow-lift">
             <img
               src="/images/fachada.webp"
@@ -461,7 +462,7 @@ function Boasvindas() {
               className="aspect-[4/3] w-full object-cover"
             />
           </div>
-          <p className="absolute bottom-3 left-0 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-gold-700">
+          <p className="absolute bottom-0 left-0 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-gold-700">
             <Church size={15} aria-hidden="true" />
             Igreja matriz
           </p>
@@ -516,38 +517,30 @@ function Boasvindas() {
 
 function Paroco() {
   return (
-    <section id="paroco" className="on-dark grain relative overflow-hidden bg-wine-800 text-white">
-      <div
-        className="absolute inset-0"
-        aria-hidden="true"
-        style={{
-          background:
-            'radial-gradient(60% 80% at 25% 60%, rgb(217 197 138 / 0.14), transparent 60%), linear-gradient(135deg, #7f000e 0%, #65000b 55%, #3d0007 100%)',
-        }}
-      />
+    <section id="paroco" className="on-dark grain relative isolate overflow-hidden bg-wine-800 text-white">
+      {/* Fundo celestial */}
+      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(55% 70% at 72% 12%, rgb(255 236 200 / 0.22), transparent 62%), radial-gradient(40% 50% at 20% 85%, rgb(217 197 138 / 0.1), transparent 70%), linear-gradient(160deg, #8a0a17 0%, #6e000c 45%, #45000a 100%)',
+          }}
+        />
+        {/* Névoa luminosa, como nuvens, na base */}
+        <div
+          className="absolute inset-x-0 bottom-0 h-1/2"
+          style={{
+            background:
+              'radial-gradient(45% 60% at 75% 100%, rgb(255 240 215 / 0.14), transparent 70%), radial-gradient(35% 45% at 30% 100%, rgb(255 240 215 / 0.08), transparent 70%)',
+          }}
+        />
+        <CeuEstrelado />
+      </div>
 
-      <div className="container-site relative grid items-center gap-12 pt-20 md:grid-cols-[0.9fr_1.1fr] md:gap-16 md:pt-24 lg:gap-24">
-        {/* Retrato */}
-        <div className="relative mx-auto w-full max-w-[400px] self-end" data-reveal="left">
-          <div className="arch absolute inset-x-6 bottom-0 top-10 border border-gold-300/35" aria-hidden="true" />
-          <div className="arch absolute inset-x-12 bottom-0 top-20 border border-dashed border-gold-300/20" aria-hidden="true" />
-          <div
-            className="arch absolute inset-x-6 bottom-0 top-10"
-            aria-hidden="true"
-            style={{ background: 'radial-gradient(70% 60% at 50% 35%, rgb(255 230 180 / 0.16), transparent 70%)' }}
-          />
-          <img
-            src="/images/padre2.webp"
-            alt={`${site.paroco}, pároco da Paróquia Santa Luzia do Bom Futuro`}
-            loading="lazy"
-            width={849}
-            height={1200}
-            className="relative z-10 mx-auto max-h-[520px] w-auto object-contain object-bottom drop-shadow-[0_20px_40px_rgba(0,0,0,0.35)]"
-          />
-        </div>
-
+      <div className="container-site relative grid items-center gap-12 pt-20 md:grid-cols-[1.1fr_0.9fr] md:gap-16 md:pt-24 lg:gap-24">
         {/* Texto */}
-        <div className="pb-20 md:pb-24" data-reveal="right">
+        <div className="md:pb-24" data-reveal="left">
           <span className="eyebrow">Presença e missão pastoral</span>
           <h2 className="display display-md mt-5">
             Nosso <em>pároco.</em>
@@ -575,6 +568,29 @@ function Paroco() {
             Conheça nossa paróquia
             <ArrowRight size={16} className="btn-arrow" aria-hidden="true" />
           </Link>
+        </div>
+
+        {/* Retrato */}
+        <div className="relative mx-auto w-full max-w-[400px] self-end" data-reveal="right">
+          <RaiosDeLuz />
+          {/* Arcos */}
+          <div className="arch absolute inset-x-6 bottom-0 top-10 border border-gold-300/40" aria-hidden="true" />
+          <div className="arch absolute inset-x-12 bottom-0 top-20 border border-dashed border-gold-300/25" aria-hidden="true" />
+          <div
+            className="arch absolute inset-x-6 bottom-0 top-10"
+            aria-hidden="true"
+            style={{ background: 'radial-gradient(70% 55% at 50% 22%, rgb(255 236 200 / 0.22), transparent 72%)' }}
+          />
+          {/* Auréola atrás da cabeça */}
+          <Aureola className="left-1/2 top-0 h-44 w-44 -translate-x-1/2 -translate-y-[12%]" />
+          <img
+            src="/images/padre2.webp"
+            alt={`${site.paroco}, pároco da Paróquia Santa Luzia do Bom Futuro`}
+            loading="lazy"
+            width={849}
+            height={1200}
+            className="relative z-10 mx-auto max-h-[520px] w-auto object-contain object-bottom drop-shadow-[0_20px_40px_rgba(0,0,0,0.35)]"
+          />
         </div>
       </div>
     </section>

@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, HandHeart, Heart, MapPin, Users } from 'lucide-react'
+import { ArrowRight, BookOpen, Eye, HandHeart, Heart, Lamp, MapPin, Sun, TreePalm, Users } from 'lucide-react'
 
 import SEO from '../components/SEO'
 import PageHero from '../components/ui/PageHero'
 import SectionHeading from '../components/ui/SectionHeading'
+import { Aureola, CeuEstrelado, RaiosDeLuz } from '../components/ui/CeuEstrelado'
 import { site } from '../config/site'
 
 const valores = [
@@ -46,6 +47,90 @@ const comunidades = [
   'Comunidade São Francisco',
   'Comunidade Nossa Senhora de Nazaré',
   'Áreas de Evangelização nos Condomínios Boulevard e Green Ville, ambos na Avenida Augusto Montenegro',
+]
+
+// Santa Luzia — narrativa baseada na tradição da Igreja (Atos de Santa Luzia, séc. V).
+const capitulosLuzia = [
+  {
+    titulo: 'Siracusa, fim do século III',
+    texto:
+      'Luzia nasceu por volta do ano 283, em uma família nobre de Siracusa, na Sicília. Perdeu o pai ainda menina e foi educada na fé cristã pela mãe, Eutíquia. Como era costume, foi prometida em casamento a um jovem pagão, mas, no íntimo do coração, já desejava consagrar a vida inteiramente a Deus.',
+  },
+  {
+    titulo: 'A graça alcançada em Catânia',
+    texto:
+      'Segundo a tradição, Eutíquia sofria havia anos de uma grave enfermidade que nenhum tratamento curava. Luzia levou a mãe em peregrinação ao túmulo de Santa Águeda, mártir venerada na vizinha Catânia. Em oração, Luzia viu Águeda em sonho: a própria fé da jovem alcançaria a cura da mãe e, assim como Catânia era honrada por Águeda, Siracusa seria honrada por Luzia. Eutíquia foi curada.',
+  },
+  {
+    titulo: 'Os bens repartidos com os pobres',
+    texto:
+      'Agradecida, Luzia revelou à mãe o desejo de pertencer somente a Cristo e a convenceu a distribuir aos pobres o dote reservado para o casamento. A notícia chegou ao noivo, que, contrariado, denunciou Luzia como cristã ao governador da Sicília, Pascásio.',
+  },
+  {
+    titulo: 'Firme diante do governador',
+    texto:
+      'Era o tempo da perseguição do imperador Diocleciano. Levada a julgamento, Luzia recusou-se a oferecer sacrifícios aos ídolos e respondeu com serenidade que aqueles que vivem com pureza de coração são templo do Espírito Santo. Conta a tradição que, quando quiseram arrastá-la à força, ninguém conseguiu movê-la do lugar, e que nem o fogo aceso ao seu redor a atingiu.',
+  },
+  {
+    titulo: '13 de dezembro de 304',
+    texto:
+      'Luzia entregou a vida pela espada. A tradição guarda que, antes de morrer, recebeu a Eucaristia e anunciou que a paz seria devolvida à Igreja — o que se cumpriu poucos anos depois, com o fim das perseguições. Seu túmulo, em Siracusa, tornou-se desde cedo lugar de oração e peregrinação.',
+  },
+]
+
+const simbolosLuzia = [
+  {
+    icone: Sun,
+    titulo: 'A luz',
+    texto:
+      'Seu nome vem do latim lux, luz. Luzia é invocada como protetora da visão e, mais ainda, como sinal da luz de Cristo que ilumina o caminho de quem crê.',
+  },
+  {
+    icone: Eye,
+    titulo: 'Os olhos na taça',
+    texto:
+      'A imagem dos olhos sobre uma taça nasceu da devoção popular ligada ao seu nome. Tornou-se o sinal mais conhecido de sua intercessão por todos os que sofrem das vistas.',
+  },
+  {
+    icone: TreePalm,
+    titulo: 'A palma',
+    texto:
+      'Nas mãos dos santos mártires, a palma recorda a vitória da fé sobre a morte: a fidelidade a Cristo vivida até o fim.',
+  },
+  {
+    icone: Lamp,
+    titulo: 'A lâmpada',
+    texto:
+      'Como as virgens prudentes do Evangelho, Luzia manteve acesa a chama da fé, esperando o Senhor com o coração vigilante.',
+  },
+]
+
+const devocaoLuzia = [
+  {
+    quando: 'Fim do século IV',
+    texto:
+      'Uma inscrição em mármore nas catacumbas de São João, em Siracusa, já testemunha o culto a Santa Luzia, poucas décadas depois de seu martírio.',
+  },
+  {
+    quando: 'Século VI',
+    texto:
+      'Mosteiros dedicados a ela surgem em Siracusa e em Roma. Seu nome está entre as santas mártires lembradas no Cânon Romano, a Oração Eucarística I da missa.',
+  },
+  {
+    quando: '1204',
+    texto:
+      'Suas relíquias são levadas para Veneza, onde a maior parte delas repousa até hoje, na Igreja de San Geremia.',
+  },
+  {
+    quando: 'Século XIV',
+    texto:
+      'Dante Alighieri a coloca na Divina Comédia entre as mulheres benditas que intercedem pelo poeta, como a luz que socorre quem está perdido.',
+  },
+  {
+    quando: 'Hoje',
+    texto:
+      'No Brasil e no mundo, cidades, igrejas e comunidades levam o seu nome. Entre elas, a nossa paróquia, que a celebra todos os anos no dia 13 de dezembro.',
+  },
 ]
 
 export default function Paroquia() {
@@ -166,15 +251,32 @@ export default function Paroquia() {
       </section>
 
       {/* Pároco */}
-      <section className="on-dark grain relative overflow-hidden bg-pine-900 text-white">
-        <div
-          className="absolute inset-0"
-          aria-hidden="true"
-          style={{
-            background:
-              'radial-gradient(45% 60% at 75% 45%, rgb(217 197 138 / 0.18), transparent 70%), radial-gradient(40% 50% at 10% 10%, rgb(49 91 64 / 0.7), transparent 70%)',
-          }}
-        />
+      <section className="on-dark grain relative isolate overflow-hidden bg-pine-900 text-white">
+        <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(50% 65% at 75% 10%, rgb(255 236 200 / 0.18), transparent 62%), radial-gradient(40% 50% at 8% 12%, rgb(49 91 64 / 0.75), transparent 70%), linear-gradient(165deg, #173d2b 0%, #102d21 55%, #0a1f16 100%)',
+            }}
+          />
+          {/* Brasão paroquial em marca-d'água */}
+          <img
+            src="/images/brasao-paroquia.webp"
+            alt=""
+            width={640}
+            height={640}
+            loading="lazy"
+            className="absolute -left-24 bottom-[-12%] w-[min(560px,70vw)] opacity-[0.05] grayscale"
+          />
+          {/* Névoa luminosa na base */}
+          <div
+            className="absolute inset-x-0 bottom-0 h-1/2"
+            style={{ background: 'radial-gradient(45% 60% at 75% 100%, rgb(255 240 215 / 0.12), transparent 70%)' }}
+          />
+          <CeuEstrelado />
+        </div>
+
         <div className="container-site relative grid items-center gap-12 pt-20 md:grid-cols-[1.1fr_0.9fr] md:gap-16 md:pt-24">
           <div className="order-2 pb-20 md:order-1 md:pb-24" data-reveal="left">
             <span className="eyebrow">Presença e missão pastoral</span>
@@ -198,11 +300,43 @@ export default function Paroquia() {
                 1 Pedro 5,2
               </figcaption>
             </figure>
+
+            {/* Assinatura paroquial */}
+            <div className="mt-10 inline-flex items-center gap-4 rounded-2xl border border-gold-300/25 bg-white/[0.04] py-3 pl-3 pr-6">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/[0.06] ring-1 ring-gold-400/35">
+                <img src="/images/brasao-paroquia-sm.webp" alt="" width={48} height={48} loading="lazy" className="h-12 w-12 object-contain" />
+              </span>
+              <span>
+                <span className="block font-display text-xl font-semibold leading-tight">{site.paroco}</span>
+                <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-300/85">
+                  Pároco · {site.nome}
+                </span>
+              </span>
+            </div>
           </div>
 
           <div className="relative order-1 mx-auto w-full max-w-[440px] md:order-2" data-reveal="right">
-            <div className="arch absolute inset-x-4 bottom-0 top-12 border border-gold-300/35" aria-hidden="true" />
-            <div className="arch absolute inset-x-12 bottom-0 top-24 border border-dashed border-white/20" aria-hidden="true" />
+            <RaiosDeLuz />
+            {/* Moldura em arco, como um vitral */}
+            <div className="arch absolute inset-x-4 bottom-0 top-12 border border-gold-300/40" aria-hidden="true" />
+            <div
+              className="arch absolute inset-x-4 bottom-0 top-12 opacity-60"
+              aria-hidden="true"
+              style={{
+                background:
+                  'radial-gradient(70% 50% at 50% 18%, rgb(255 236 200 / 0.22), transparent 70%), repeating-linear-gradient(90deg, rgb(232 216 168 / 0.05) 0 1px, transparent 1px 44px)',
+              }}
+            />
+            <div className="arch absolute inset-x-12 bottom-0 top-24 border border-dashed border-gold-200/25" aria-hidden="true" />
+            {/* Cruz no alto do arco */}
+            <svg
+              viewBox="0 0 24 32"
+              className="absolute left-1/2 top-0 h-10 w-8 -translate-x-1/2 -translate-y-1/2 text-gold-300/70"
+              aria-hidden="true"
+            >
+              <path d="M10.5 0h3v9h8v3h-8v20h-3V12h-8V9h8z" fill="currentColor" />
+            </svg>
+            <Aureola className="left-1/2 top-[6%] h-40 w-40 -translate-x-1/2" />
             <img
               src="/images/padre.webp"
               alt={`${site.paroco}, pároco da Paróquia Santa Luzia do Bom Futuro`}
@@ -215,8 +349,8 @@ export default function Paroquia() {
         </div>
       </section>
 
-      {/* Santa Luzia */}
-      <section className="section relative overflow-hidden bg-ivory">
+      {/* Santa Luzia — apresentação */}
+      <section id="santa-luzia" className="section relative overflow-hidden bg-ivory">
         <div className="container-site grid items-center gap-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-24">
           <div className="order-2 lg:order-1" data-reveal="left">
             <span className="eyebrow">Nossa padroeira</span>
@@ -230,14 +364,16 @@ export default function Paroquia() {
               <p>
                 Santa Luzia, venerada pela Igreja como virgem e mártir, é uma das
                 santas mais queridas da tradição cristã. Nascida em Siracusa, na
-                Sicília, viveu nos primeiros séculos do cristianismo e ficou conhecida
-                por sua profunda fé, sua coragem e sua fidelidade a Jesus Cristo.
+                Sicília, por volta do ano 283, viveu nos últimos anos das grandes
+                perseguições contra os cristãos e ficou conhecida por sua profunda fé,
+                sua coragem e sua fidelidade a Jesus Cristo.
               </p>
               <p>
                 Segundo a tradição, mesmo diante das perseguições contra os cristãos,
                 Luzia permaneceu firme em sua decisão de seguir o Evangelho, entregando
-                sua vida por amor a Deus. Seu testemunho atravessou gerações e se tornou
-                um exemplo de perseverança, esperança e confiança na luz que vem de Cristo.
+                sua vida por amor a Deus em 13 de dezembro de 304. Seu testemunho
+                atravessou gerações e se tornou um exemplo de perseverança, esperança e
+                confiança na luz que vem de Cristo.
               </p>
               <p>
                 Seu nome é tradicionalmente associado à luz. Por isso, Santa Luzia é
@@ -276,7 +412,7 @@ export default function Paroquia() {
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-pine-950 via-pine-950/70 to-transparent px-6 pb-8 pt-24 text-center">
                 <p className="font-display text-3xl italic text-white">Santa Luzia</p>
                 <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-300">
-                  Virgem e mártir
+                  Virgem e mártir · Siracusa, 283 – 304
                 </p>
               </div>
             </div>
@@ -286,6 +422,154 @@ export default function Paroquia() {
               <span className="numeral text-4xl font-bold leading-none">13</span>
               <span className="text-[10px] font-bold uppercase tracking-[0.18em]">Dezembro</span>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Santa Luzia — sua história */}
+      <section className="on-dark relative isolate overflow-hidden bg-pine-950 text-white">
+        <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(45% 55% at 20% 0%, rgb(255 236 200 / 0.14), transparent 65%), radial-gradient(40% 50% at 90% 90%, rgb(127 0 14 / 0.35), transparent 70%)',
+            }}
+          />
+          <CeuEstrelado />
+        </div>
+
+        <div className="container-site section grid gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-24">
+          <div className="lg:sticky lg:top-[calc(var(--header-h)+48px)] lg:self-start" data-reveal="left">
+            <span className="eyebrow">Sua história</span>
+            <h2 className="display display-md mt-5">
+              Uma vida que <em>se fez luz.</em>
+            </h2>
+            <p className="lead mt-8">
+              Da casa da família em Siracusa ao martírio, a história de Luzia é a de
+              uma jovem que escolheu Cristo acima de tudo — e que, por isso, nunca
+              deixou de iluminar a Igreja.
+            </p>
+            <p
+              className="mt-10 select-none font-display text-[clamp(5rem,14vw,9rem)] italic leading-none text-gold-300/15"
+              aria-hidden="true"
+            >
+              Lux
+            </p>
+          </div>
+
+          <ol className="relative">
+            <span
+              className="absolute bottom-6 left-[21px] top-6 w-px bg-gradient-to-b from-gold-400/70 via-gold-400/30 to-transparent"
+              aria-hidden="true"
+            />
+            {capitulosLuzia.map((capitulo, index) => (
+              <li
+                key={capitulo.titulo}
+                className="relative pb-12 pl-16 last:pb-0"
+                data-reveal="up"
+                style={{ '--reveal-delay': `${index * 80}ms` } as React.CSSProperties}
+              >
+                <span
+                  className="absolute left-0 top-0 flex h-11 w-11 items-center justify-center rounded-full border border-gold-300/40 bg-pine-900 font-display text-lg font-semibold italic text-gold-300 shadow-[0_0_24px_rgb(232_216_168/0.18)]"
+                  aria-hidden="true"
+                >
+                  {['I', 'II', 'III', 'IV', 'V'][index]}
+                </span>
+                <h3 className="font-display text-[1.65rem] font-semibold leading-tight text-white">
+                  {capitulo.titulo}
+                </h3>
+                <p className="mt-3 max-w-xl text-[15px] leading-7 text-white/72">{capitulo.texto}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Santa Luzia — símbolos, devoção e oração */}
+      <section className="section surface-parchment border-b border-sand">
+        <div className="container-site">
+          <SectionHeading
+            align="center"
+            eyebrow="Sinais de sua santidade"
+            title={
+              <>
+                O que a imagem de Santa Luzia <em>nos ensina.</em>
+              </>
+            }
+            description="Cada elemento com que a Igreja representa nossa padroeira guarda uma lição de fé."
+          />
+
+          <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {simbolosLuzia.map(({ icone: Icone, titulo, texto }, index) => (
+              <li
+                key={titulo}
+                className="card p-7"
+                data-reveal="up"
+                style={{ '--reveal-delay': `${index * 90}ms` } as React.CSSProperties}
+              >
+                <span className="icon-tile icon-tile--gold">
+                  <Icone size={21} aria-hidden="true" />
+                </span>
+                <h3 className="heading heading-md mt-6">{titulo}</h3>
+                <p className="mt-3 text-[15px] leading-7 text-ink-soft">{texto}</p>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-20 grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+            <div data-reveal="left">
+              <span className="eyebrow">Uma devoção de dezessete séculos</span>
+              <h2 className="display display-md mt-5">
+                Uma luz que <em>nunca se apagou.</em>
+              </h2>
+              <ol className="mt-10 space-y-7 border-l border-gold-500/40 pl-7">
+                {devocaoLuzia.map((item) => (
+                  <li key={item.quando} className="relative">
+                    <span
+                      className="absolute -left-[33px] top-1.5 h-2.5 w-2.5 rotate-45 bg-gold-600"
+                      aria-hidden="true"
+                    />
+                    <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-700">{item.quando}</p>
+                    <p className="mt-1.5 text-[15px] leading-7 text-ink-soft">{item.texto}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <figure
+              className="on-dark relative self-start overflow-hidden rounded-[28px] bg-wine-800 p-8 text-white shadow-deep sm:p-10"
+              data-reveal="right"
+            >
+              <div
+                className="pointer-events-none absolute inset-0"
+                aria-hidden="true"
+                style={{
+                  background:
+                    'radial-gradient(70% 55% at 50% 0%, rgb(255 236 200 / 0.2), transparent 65%), linear-gradient(160deg, #8a0a17 0%, #5c000a 100%)',
+                }}
+              />
+              <CeuEstrelado />
+              <div className="relative">
+                <div className="ornament text-gold-300">
+                  <Sun size={20} aria-hidden="true" />
+                </div>
+                <figcaption className="mt-6 text-center text-[11px] font-bold uppercase tracking-[0.24em] text-gold-300">
+                  Oração a Santa Luzia
+                </figcaption>
+                <blockquote className="mt-6 text-center font-display text-[1.45rem] italic leading-relaxed text-white/92">
+                  Ó gloriosa Santa Luzia, que, por amor a Jesus Cristo, preferistes
+                  entregar a vida a renunciar à fé: alcançai-nos de Deus a graça de
+                  conservar a luz dos nossos olhos e, sobretudo, a luz da fé que ilumina
+                  o nosso caminho. Protegei a nossa comunidade paroquial, as nossas
+                  famílias e todos os que sofrem das vistas. Fazei que, iluminados por
+                  Cristo, sejamos também luz para os nossos irmãos. Amém.
+                </blockquote>
+                <p className="mt-8 text-center text-[11px] font-semibold uppercase tracking-[0.22em] text-white/55">
+                  Santa Luzia, rogai por nós
+                </p>
+              </div>
+            </figure>
           </div>
         </div>
       </section>
@@ -326,11 +610,13 @@ export default function Paroquia() {
 
           <div className="mt-16 grid gap-6 lg:grid-cols-2">
             <article className="card p-8 md:p-10" data-reveal="up">
-              <span className="icon-tile icon-tile--gold">
-                <Users size={22} aria-hidden="true" />
-              </span>
-              <p className="eyebrow eyebrow--plain mt-7">Raízes e comunidades</p>
-              <h3 className="heading heading-lg mt-2">Uma família de comunidades</h3>
+              <div className="flex items-center gap-4">
+                <span className="icon-tile icon-tile--gold shrink-0">
+                  <Users size={22} aria-hidden="true" />
+                </span>
+                <p className="eyebrow eyebrow--plain">Raízes e comunidades</p>
+              </div>
+              <h3 className="heading heading-lg mt-5">Uma família de comunidades</h3>
               <p className="mt-4 text-[15px] leading-7 text-ink-soft">
                 Nossa história brotou do desmembramento das Paróquias Santa Edwiges e
                 Natividade de Nosso Senhor Jesus Cristo, reunindo forças
@@ -351,11 +637,13 @@ export default function Paroquia() {
               data-reveal="up"
               style={{ '--reveal-delay': '120ms' } as React.CSSProperties}
             >
-              <span className="icon-tile bg-white">
-                <MapPin size={22} aria-hidden="true" />
-              </span>
-              <p className="eyebrow eyebrow--plain mt-7">Território paroquial</p>
-              <h3 className="heading heading-lg mt-2">Uma missão presente no território</h3>
+              <div className="flex items-center gap-4">
+                <span className="icon-tile shrink-0 bg-white">
+                  <MapPin size={22} aria-hidden="true" />
+                </span>
+                <p className="eyebrow eyebrow--plain">Território paroquial</p>
+              </div>
+              <h3 className="heading heading-lg mt-5">Uma missão presente no território</h3>
               <p className="mt-4 text-[15px] leading-7 text-ink-soft">
                 Nosso território paroquial tem início na Rua Dom Pedro com a Avenida
                 Brasil, segue pela Avenida Independência até a Avenida Augusto
@@ -371,32 +659,6 @@ export default function Paroquia() {
             Desde 2014, seguimos caminhando juntos, anunciando o Evangelho e
             construindo uma Igreja próxima, viva e acolhedora.
           </p>
-        </div>
-      </section>
-
-      {/* Convite */}
-      <section className="on-dark bg-pine-800 text-white">
-        <div className="container-site section-tight flex flex-col items-start justify-between gap-10 lg:flex-row lg:items-end">
-          <div className="max-w-2xl" data-reveal="up">
-            <span className="eyebrow">Você faz parte desta comunidade</span>
-            <h2 className="display display-md mt-5">
-              Nossa comunidade <em>tem espaço para você.</em>
-            </h2>
-            <p className="lead mt-6">
-              Venha participar das celebrações, conhecer nossa comunidade e caminhar
-              conosco na fé. Será uma alegria receber você!
-            </p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row" data-reveal="up">
-            <Link to="/missas" className="btn btn-gold">
-              Horários das missas
-              <ArrowRight size={16} className="btn-arrow" aria-hidden="true" />
-            </Link>
-            <Link to="/contato" className="btn btn-ghost-light">
-              <MapPin size={16} aria-hidden="true" />
-              Como chegar
-            </Link>
-          </div>
         </div>
       </section>
     </>
