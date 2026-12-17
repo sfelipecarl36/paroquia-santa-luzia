@@ -1400,6 +1400,11 @@ export default function InstitutionalPage() {
         />
 
         <section className="internal-hero">
+          <div className="internal-hero-slideshow" aria-hidden="true">
+            <span className="slide-one" />
+            <span className="slide-two" />
+            <span className="slide-three" />
+          </div>
           <div className="internal-hero-content">
             <span className="section-eyebrow">{data.eyebrow}</span>
             <h1>{data.title}</h1>
@@ -1431,6 +1436,11 @@ export default function InstitutionalPage() {
       <Header />
 
       <section className="internal-hero">
+        <div className="internal-hero-slideshow" aria-hidden="true">
+          <span className="slide-one" />
+          <span className="slide-two" />
+          <span className="slide-three" />
+        </div>
         <div className="internal-hero-content">
           <span className="section-eyebrow">{data.eyebrow}</span>
           <h1>{data.title}</h1>

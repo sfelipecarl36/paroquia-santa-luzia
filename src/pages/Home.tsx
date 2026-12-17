@@ -90,6 +90,17 @@ function useScrollReveal() {
 }
 
 
+const secoesHome = [
+  { id: 'inicio', rotulo: 'Início' },
+  { id: 'paroquia', rotulo: 'Paróquia' },
+  { id: 'paroco', rotulo: 'Pároco' },
+  { id: 'missas', rotulo: 'Missas' },
+  { id: 'noticias', rotulo: 'Notícias' },
+  { id: 'dizimo', rotulo: 'Dízimo' },
+  { id: 'pastorais', rotulo: 'Pastorais' },
+  { id: 'contato', rotulo: 'Contato' },
+]
+
 const diasSemana: DiaSemana[] = [
   'Domingo',
   'Segunda-feira',
@@ -102,6 +113,29 @@ const diasSemana: DiaSemana[] = [
 
 function Home() {
   useScrollReveal()
+  const [secaoAtiva, setSecaoAtiva] = useState(0)
+
+  useEffect(() => {
+    if (!( 'IntersectionObserver' in window)) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return
+          const index = secoesHome.findIndex((secao) => secao.id === entry.target.id)
+          if (index >= 0) setSecaoAtiva(index)
+        })
+      },
+      { rootMargin: '-45% 0px -45% 0px' }
+    )
+
+    secoesHome.forEach((secao) => {
+      const elemento = document.getElementById(secao.id)
+      if (elemento) observer.observe(elemento)
+    })
+
+    return () => observer.disconnect()
+  }, [])
   const [news, setNews] = useState<Noticia[]>([])
   const [loadingNews, setLoadingNews] = useState(true)
 
@@ -111,6 +145,12 @@ function Home() {
 
   const [configDoacoes, setConfigDoacoes] =
     useState<ConfiguracaoDoacoes | null>(null)
+
+  const indiceHoje = new Date().getDay()
+  const diaHoje = diasSemana[indiceHoje]
+  const diaAmanha = diasSemana[(indiceHoje + 1) % 7]
+  const existeHorarioHoje = horarios.some((horario) => horario.ativo && horario.dia_semana === diaHoje)
+  const diaEmDestaque = existeHorarioHoje ? diaHoje : diaAmanha
 
   useEffect(() => {
     async function carregarDoacoes() {
@@ -178,6 +218,36 @@ function Home() {
   return (
     <>
       <Header />
+
+      <nav
+        aria-label="Navegação pelas seções da página"
+        className="fixed right-3 top-1/2 z-[70] hidden -translate-y-1/2 xl:block"
+      >
+        <ul className="flex flex-col items-center gap-1 rounded-full bg-[#173d2b]/90 px-2 py-3 shadow-xl ring-1 ring-inset ring-white/20 backdrop-blur-md">
+          {secoesHome.map((secao, index) => (
+            <li key={secao.id}>
+              <a
+                href={`#${secao.id}`}
+                aria-label={secao.rotulo}
+                aria-current={index === secaoAtiva ? 'location' : undefined}
+                onClick={(event) => {
+                  event.preventDefault()
+                  document.getElementById(secao.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }}
+                className="group relative flex h-6 w-6 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d9b76b]"
+              >
+                <span className={`rounded-full transition-all duration-300 ${index === secaoAtiva ? 'h-4 w-1.5 bg-[#d9b76b]' : 'h-1.5 w-1.5 bg-white/75 group-hover:bg-white'}`} />
+                <span className="pointer-events-none absolute right-9 whitespace-nowrap rounded-full bg-[#173d2b] px-3 py-1 text-xs text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
+                  {secao.rotulo}
+                </span>
+              </a>
+            </li>
+          ))}
+          <li aria-hidden="true" className="mt-1 border-t border-white/25 pt-2 text-[10px] tabular-nums text-white/80">
+            {String(secaoAtiva + 1).padStart(2, '0')}
+          </li>
+        </ul>
+      </nav>
 
       <main className="min-h-screen overflow-hidden bg-[#fffdf8]">
         {/* HERO */}
@@ -280,7 +350,7 @@ function Home() {
 
 
         {/* NOSSO PÁROCO */}
-        <section className="relative isolate overflow-hidden bg-[#7f000e] px-6 py-16 text-white md:py-24">
+        <section id="paroco" className="relative isolate overflow-hidden bg-[#7f000e] px-6 py-16 text-white md:py-24">
 
           <div
             className="pointer-events-none absolute inset-0"
@@ -484,16 +554,21 @@ function Home() {
                     key={dia}
                     data-reveal="up"
                     style={{ transitionDelay: `${diasSemana.indexOf(dia) * 100}ms` }}
-                    className="overflow-hidden rounded-xl border border-[#e9e6dc] bg-white shadow-sm"
+                    className={`overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-300 ${dia === diaEmDestaque ? 'border-[#d9b76b] ring-2 ring-[#d9b76b]/35 shadow-md' : 'border-[#e9e6dc]'}`}
                   >
-                    <div className="flex items-center gap-3 bg-[#f2f5ef] px-5 py-4">
+                    <div className={`flex items-center gap-3 px-5 py-4 ${dia === diaEmDestaque ? 'bg-[#f8efd9]' : 'bg-[#f2f5ef]'}`}>
                       <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#173d2b] text-[#d9c58a]">
                         <CalendarDays size={19} />
                       </div>
 
-                      <h3 className="font-semibold text-[#173d2b]">
-                        {dia}
-                      </h3>
+                      <div className="flex min-w-0 flex-wrap items-center gap-2">
+                        <h3 className="font-semibold text-[#173d2b]">{dia}</h3>
+                        {dia === diaEmDestaque && (
+                          <span className="rounded-full bg-[#7f000e] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+                            {existeHorarioHoje ? 'Hoje' : 'Amanhã'}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <div className="divide-y divide-gray-100 px-5">
@@ -571,15 +646,15 @@ function Home() {
               </span>
             </div>
           ) : (
-            <div className="news-grid">
-              {news.map((item) => (
-                <article className="news-card" key={item.id}
+            <div className="news-grid md:grid-cols-2 lg:grid-cols-3">
+              {news.map((item, index) => (
+                <article
+                  className={`news-card ${index === 0 ? 'md:col-span-2 lg:col-span-3 md:grid md:grid-cols-[1.5fr_1fr] md:items-center md:gap-8' : ''}`}
+                  key={item.id}
                   data-reveal="up"
-                  style={{
-                    transitionDelay: `${news.indexOf(item) * 150}ms`,
-                  }}
+                  style={{ transitionDelay: `${index * 150}ms` }}
                 >
-                  <div className="news-image">
+                  <div className={`news-image ${index === 0 ? 'md:min-h-[340px]' : ''}`}>
                     {item.imagem_capa ? (
                       <img
                         src={item.imagem_capa}
@@ -595,7 +670,7 @@ function Home() {
                     <span>{item.categoria}</span>
                   </div>
 
-                  <div className="news-body">
+                  <div className={`news-body ${index === 0 ? 'md:px-2 md:py-8' : ''}`}>
                     <span className="news-date">
                       <CalendarDays size={14} />
                       {new Date(
@@ -603,7 +678,7 @@ function Home() {
                       ).toLocaleDateString('pt-BR')}
                     </span>
 
-                    <h3>{item.titulo}</h3>
+                    <h3 className={index === 0 ? 'text-2xl md:text-3xl' : ''}>{item.titulo}</h3>
 
                     {item.resumo && <p>{item.resumo}</p>}
 

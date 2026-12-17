@@ -2805,3 +2805,145 @@ html.has-reveal [data-reveal].is-visible {
     will-change: auto;
   }
 }
+
+/* Identidade visual Studio — páginas institucionais */
+.internal-hero {
+  min-height: clamp(440px, 58vw, 660px);
+  padding: clamp(90px, 12vw, 160px) max(7%, calc((100vw - 1280px) / 2));
+  isolation: isolate;
+  background: #173d2b;
+}
+
+.internal-hero::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background-image: url('/images/fachada.jpg');
+  background-size: cover;
+  background-position: center 42%;
+  animation: institutionalSlideshow 24s infinite ease-in-out;
+  transform: scale(1.04);
+}
+
+.internal-hero::after {
+  z-index: -1;
+  inset: 0;
+  width: auto;
+  height: auto;
+  right: 0;
+  bottom: 0;
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(90deg, rgba(9, 35, 24, .94) 0%, rgba(13, 48, 32, .72) 48%, rgba(13, 48, 32, .28) 100%),
+    linear-gradient(0deg, rgba(9, 35, 24, .5), transparent 58%);
+}
+
+@keyframes institutionalSlideshow {
+  0%, 28% { background-image: url('/images/fachada.jpg'); background-position: center 42%; }
+  33%, 61% { background-image: url('/images/interiorigreja.jpeg'); background-position: center; }
+  66%, 94% { background-image: url('/images/santa-luzia.png'); background-position: center 35%; }
+  100% { background-image: url('/images/fachada.jpg'); background-position: center 42%; }
+}
+
+.internal-hero-content { max-width: 900px; }
+.internal-hero .section-eyebrow { color: #e5d29b; }
+.internal-hero h1 {
+  max-width: 850px;
+  margin: 26px 0 20px;
+  font-size: clamp(46px, 7vw, 88px);
+  line-height: 1.02;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+  animation: studioRise .85s .08s both;
+}
+.internal-hero-content > p {
+  max-width: 590px;
+  font-size: clamp(14px, 1.4vw, 17px);
+  line-height: 1.9;
+  animation: studioRise .85s .2s both;
+}
+.internal-hero .breadcrumb { animation: studioRise .85s .32s both; }
+
+.internal-intro {
+  position: relative;
+  padding: clamp(70px, 9vw, 120px) 7% clamp(35px, 5vw, 65px);
+  background: #fffdf8;
+}
+.internal-intro > div { max-width: 900px; }
+.internal-intro h2 {
+  max-width: 780px;
+  color: #173d2b;
+  font-size: clamp(32px, 4.5vw, 58px);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.internal-intro p { max-width: 760px; font-size: 15px; line-height: 2; }
+.internal-content { max-width: 1180px; padding-top: 45px; }
+.internal-content > * { animation: studioRise .7s both; }
+.internal-back { padding-top: 15px; }
+
+.mass-studio-hero {
+  min-height: 590px;
+  background-color: #173d2b;
+  background-image: linear-gradient(90deg, rgba(10, 37, 25, .92), rgba(10, 37, 25, .55)), url('/images/interiorigreja.jpeg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+@keyframes studioRise {
+  from { opacity: 0; transform: translate3d(0, 24px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@media (max-width: 700px) {
+  .internal-hero {
+    min-height: 470px;
+    padding: 90px 7% 75px;
+  }
+  .internal-hero::after {
+    background: linear-gradient(90deg, rgba(9, 35, 24, .88), rgba(9, 35, 24, .55)), linear-gradient(0deg, rgba(9, 35, 24, .35), transparent);
+  }
+  .internal-intro { padding: 65px 7% 25px; }
+  .internal-content { padding: 30px 6% 65px; }
+  .mass-studio-hero { min-height: 0; background-attachment: scroll; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .internal-hero::before { animation: none; }
+  .internal-hero h1, .internal-hero-content > p, .internal-hero .breadcrumb,
+  .internal-content > * { animation: none; }
+}
+
+/* Acabamento editorial da página inicial */
+.welcome-section { gap: clamp(42px, 7vw, 100px); }
+.welcome-image > img { transition: transform 1s cubic-bezier(.2,.7,.2,1); }
+.welcome-image:hover > img { transform: scale(1.035); }
+.mass-section, .news-section, .donation-section, .pastoral-section, .location-section { scroll-margin-top: 90px; }
+
+.internal-hero::before { display: none; }
+.internal-hero-slideshow { position: absolute; z-index: -2; inset: 0; overflow: hidden; background: #173d2b; }
+.internal-hero-slideshow span {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transform: scale(1.07);
+  animation: studioCrossfade 24s infinite;
+}
+.internal-hero-slideshow .slide-one { background-image: url('/images/fachada.jpg'); animation-delay: 0s; }
+.internal-hero-slideshow .slide-two { background-image: url('/images/interiorigreja.jpeg'); animation-delay: 8s; }
+.internal-hero-slideshow .slide-three { background-image: url('/images/santa-luzia.png'); animation-delay: 16s; }
+@keyframes studioCrossfade {
+  0%, 4% { opacity: 0; transform: scale(1.07); }
+  10%, 30% { opacity: 1; transform: scale(1); }
+  36%, 100% { opacity: 0; transform: scale(1.025); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .internal-hero-slideshow span { animation: none; opacity: 0; }
+  .internal-hero-slideshow .slide-one { opacity: 1; }
+}
