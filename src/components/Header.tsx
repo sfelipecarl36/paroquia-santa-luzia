@@ -88,8 +88,8 @@ export default function Header() {
         />
 
         <div
-          className={`container-site flex items-center justify-between gap-4 transition-[padding] duration-500 ease-[var(--ease-out-expo)] ${
-            compacto ? 'py-1.5 lg:py-2' : 'py-2 lg:py-2.5'
+          className={`container-site flex items-center justify-between gap-3 transition-[padding] duration-500 ease-[var(--ease-out-expo)] ${
+            compacto ? 'py-2 lg:py-2' : 'py-3 lg:py-2.5'
           }`}
         >
           {/* Marca */}
@@ -101,7 +101,7 @@ export default function Header() {
           >
             <span
               className={`relative flex shrink-0 items-center justify-center rounded-full bg-white/[0.07] ring-1 ring-gold-400/35 transition-all duration-500 ease-[var(--ease-out-expo)] group-hover:ring-gold-400/60 ${
-                compacto ? 'h-[58px] w-[58px] lg:h-[72px] lg:w-[72px]' : 'h-[72px] w-[72px] lg:h-24 lg:w-24'
+                compacto ? 'h-[66px] w-[66px] min-[400px]:h-[70px] min-[400px]:w-[70px] lg:h-[72px] lg:w-[72px]' : 'h-20 w-20 min-[400px]:h-[86px] min-[400px]:w-[86px] lg:h-24 lg:w-24'
               }`}
             >
               <img
@@ -114,13 +114,13 @@ export default function Header() {
             </span>
 
             <span className="min-w-0 leading-none">
-              <span className="block truncate font-display text-[1.6rem] font-semibold tracking-tight text-white transition-colors duration-300 group-hover:text-gold-200 lg:text-[2.1rem]">
+              <span className="block truncate font-display text-[1.95rem] font-semibold tracking-tight text-white transition-colors duration-300 group-hover:text-gold-200 lg:text-[2.1rem]">
                 Santa Luzia
               </span>
-              <span className="mt-1.5 block truncate text-[9.5px] font-semibold uppercase tracking-[0.22em] text-white/85 lg:text-[10px]">
+              <span className="mt-1.5 block truncate text-[10px] font-semibold uppercase tracking-[0.08em] text-white/85 min-[400px]:text-[10.5px] min-[400px]:tracking-[0.14em] lg:text-[10px] lg:tracking-[0.22em]">
                 Paróquia do Bom Futuro
               </span>
-              <span className="mt-1 block truncate text-[9px] font-medium uppercase tracking-[0.22em] text-gold-300/90">
+              <span className="mt-1 block truncate text-[10px] font-medium uppercase tracking-[0.08em] text-gold-300/90 min-[400px]:tracking-[0.14em] lg:text-[9px] lg:tracking-[0.22em]">
                 {site.arquidiocese}
               </span>
             </span>
@@ -170,22 +170,22 @@ export default function Header() {
           <button
             type="button"
             onClick={() => setOpen((atual) => !atual)}
-            className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] border text-white transition-colors duration-300 hover:border-gold-400/70 xl:hidden ${
+            className={`relative flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[15px] border min-[400px]:h-14 min-[400px]:w-14 min-[400px]:rounded-[16px] text-white transition-colors duration-300 hover:border-gold-400/70 xl:hidden ${
               open ? 'border-white/25 bg-white/[0.14]' : 'border-white/20 bg-white/[0.06]'
             }`}
             aria-label={open ? 'Fechar menu' : 'Abrir menu'}
             aria-expanded={open}
             aria-controls="menu-mobile"
           >
-            <span className="relative h-5 w-5" aria-hidden="true">
+            <span className="relative h-[23px] w-[23px]" aria-hidden="true">
               <Menu
-                size={20}
+                size={23}
                 className={`absolute inset-0 transition-all duration-300 ${
                   open ? 'rotate-90 scale-50 opacity-0' : 'rotate-0 scale-100 opacity-100'
                 }`}
               />
               <X
-                size={20}
+                size={23}
                 className={`absolute inset-0 transition-all duration-300 ${
                   open ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-50 opacity-0'
                 }`}

@@ -178,7 +178,7 @@ function SectionNav({ ativa }: { ativa: number }) {
       aria-label="Seções da página inicial"
       className="fixed right-5 top-1/2 z-[70] hidden -translate-y-1/2 xl:block"
     >
-      <ol className="flex flex-col items-end gap-0.5 rounded-full border border-black/[0.06] bg-ivory/85 px-1.5 py-3 shadow-lift backdrop-blur-md">
+      <ol className="flex flex-col items-end gap-0.5 rounded-full border border-neutral-900/[0.07] bg-white/85 px-1.5 py-3 shadow-lift backdrop-blur-md">
         {secoesHome.map((secao, index) => {
           const atual = index === ativa
           return (
@@ -198,13 +198,13 @@ function SectionNav({ ativa }: { ativa: number }) {
                   aria-hidden="true"
                   className={`block rounded-full transition-all duration-500 ease-[var(--ease-out-expo)] ${
                     atual
-                      ? 'h-5 w-[5px] bg-wine-700'
-                      : 'h-[5px] w-[5px] bg-pine-800/30 group-hover:bg-pine-800/70'
+                      ? 'h-5 w-[5px] bg-neutral-700'
+                      : 'h-[5px] w-[5px] bg-neutral-400/70 group-hover:bg-neutral-600'
                   }`}
                 />
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute right-10 translate-x-1 whitespace-nowrap rounded-full bg-pine-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 shadow-lift transition duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                  className="pointer-events-none absolute right-10 translate-x-1 whitespace-nowrap rounded-full bg-neutral-800 px-3 py-1.5 text-xs font-medium text-white opacity-0 shadow-lift transition duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
                 >
                   {secao.rotulo}
                 </span>
@@ -212,7 +212,7 @@ function SectionNav({ ativa }: { ativa: number }) {
             </li>
           )
         })}
-        <li aria-hidden="true" className="mt-1.5 w-7 border-t border-pine-800/10 pt-2 text-center text-[10px] font-semibold tabular-nums text-pine-800/60">
+        <li aria-hidden="true" className="mt-1.5 w-7 border-t border-neutral-900/10 pt-2 text-center text-[10px] font-semibold tabular-nums text-neutral-500">
           {String(ativa + 1).padStart(2, '0')}
         </li>
       </ol>

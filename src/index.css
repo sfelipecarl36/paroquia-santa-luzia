@@ -120,7 +120,7 @@
 
 @layer base {
   :root {
-    --header-h: 88px;
+    --header-h: 110px;
     color-scheme: light;
   }
 
