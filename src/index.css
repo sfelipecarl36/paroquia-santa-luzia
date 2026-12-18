@@ -498,6 +498,91 @@
     --btn-fg-hover: var(--color-wine-900);
   }
 
+  /* Botão "Contribua" do header: preenchimento dourado que desliza, texto na cor do
+     tema do header (--contribua-tema), coração que pulsa e um reflexo que cruza o botão. */
+  .btn-contribua {
+    --btn-bg: transparent;
+    --btn-fg: var(--color-gold-300);
+    --btn-border: rgb(232 216 168 / 0.55);
+    --btn-bg-hover: transparent;
+    --btn-fg-hover: var(--contribua-tema, var(--color-pine-800));
+
+    isolation: isolate;
+    overflow: hidden;
+    transition:
+      color 0.45s var(--ease-out-quart),
+      border-color 0.45s var(--ease-out-quart),
+      transform 0.45s var(--ease-out-expo),
+      box-shadow 0.45s var(--ease-out-quart);
+  }
+
+  .btn-contribua::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(120deg, var(--color-gold-200), var(--color-gold-300) 55%, var(--color-gold-400));
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.55s var(--ease-out-expo);
+  }
+
+  .btn-contribua::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -60%;
+    z-index: -1;
+    width: 45%;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55), transparent);
+    transform: skewX(-20deg);
+    opacity: 0;
+  }
+
+  .btn-contribua:hover,
+  .btn-contribua:focus-visible {
+    border-color: var(--color-gold-300);
+    transform: translateY(-2px);
+    box-shadow:
+      0 10px 24px -10px rgb(217 197 138 / 0.6),
+      0 0 0 4px rgb(232 216 168 / 0.12);
+    color: var(--btn-fg-hover);
+  }
+
+  .btn-contribua:hover::before,
+  .btn-contribua:focus-visible::before {
+    transform: scaleX(1);
+  }
+
+  .btn-contribua:hover::after,
+  .btn-contribua:focus-visible::after {
+    animation: contribua-brilho 0.9s 0.25s var(--ease-out-quart) forwards;
+  }
+
+  .btn-contribua:hover svg,
+  .btn-contribua:focus-visible svg {
+    fill: currentColor;
+    animation: contribua-batida 0.9s var(--ease-out-quart);
+  }
+
+  .btn-contribua svg {
+    transition: fill 0.3s var(--ease-out-quart);
+  }
+
+  @keyframes contribua-brilho {
+    0% { left: -60%; opacity: 1; }
+    100% { left: 120%; opacity: 1; }
+  }
+
+  @keyframes contribua-batida {
+    0%, 100% { transform: scale(1); }
+    20% { transform: scale(1.28); }
+    40% { transform: scale(0.95); }
+    60% { transform: scale(1.15); }
+  }
+
   .btn-subtle {
     --btn-bg: #fff;
     --btn-fg: var(--color-ink);
@@ -1011,6 +1096,7 @@
   50% { opacity: 0.9; transform: scale(1) rotate(45deg); }
 }
 
+@keyframes brasao-flutua { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-8px);} }
 @keyframes rays-breathe {
   0%, 100% { opacity: 0.7; }
   50% { opacity: 1; }

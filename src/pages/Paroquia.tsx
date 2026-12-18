@@ -190,25 +190,74 @@ export default function Paroquia() {
           </div>
 
           <div className="relative mx-auto w-full max-w-[420px]" data-reveal="right">
+            {/* Molduras externas em arco, deslocadas, como um vitral emoldurado */}
             <div className="arch absolute -right-4 -top-4 h-full w-full border border-gold-500/50" aria-hidden="true" />
-            <div className="arch on-dark relative flex aspect-[4/5] flex-col items-center justify-center overflow-hidden bg-pine-800 p-10 text-center text-white shadow-deep">
+            <div className="arch absolute -left-3 -bottom-3 h-full w-full border border-dashed border-gold-500/25" aria-hidden="true" />
+
+            <div className="arch on-dark relative isolate flex aspect-[4/5] flex-col items-center justify-center overflow-hidden p-10 text-center text-white shadow-deep">
+              {/* Céu do vitral */}
               <div
-                className="absolute inset-0"
+                className="absolute inset-0 -z-10"
                 aria-hidden="true"
-                style={{ background: 'radial-gradient(60% 50% at 50% 40%, rgb(217 197 138 / 0.2), transparent 70%)' }}
+                style={{
+                  background:
+                    'radial-gradient(60% 48% at 50% 40%, rgb(255 240 205 / 0.26), transparent 70%), radial-gradient(80% 40% at 50% 100%, rgb(127 0 14 / 0.22), transparent 70%), linear-gradient(180deg, #1d4a34 0%, #173d2b 45%, #0f2a1e 100%)',
+                }}
               />
-              <img
-                src="/images/brasao-paroquia.webp"
-                alt="Brasão da Paróquia Santa Luzia do Bom Futuro"
-                width={640}
-                height={640}
-                loading="lazy"
-                className="relative w-[78%] drop-shadow-[0_18px_30px_rgba(0,0,0,0.35)]"
+              {/* Caixilhos verticais do vitral */}
+              <div
+                className="absolute inset-0 -z-10 opacity-70"
+                aria-hidden="true"
+                style={{
+                  background: 'repeating-linear-gradient(90deg, rgb(232 216 168 / 0.06) 0 1px, transparent 1px 42px)',
+                  maskImage: 'linear-gradient(180deg, #000 0%, #000 55%, transparent 90%)',
+                  WebkitMaskImage: 'linear-gradient(180deg, #000 0%, #000 55%, transparent 90%)',
+                }}
               />
-              <p className="relative mt-6 text-[11px] font-semibold uppercase tracking-[0.24em] text-gold-300">
-                Brasão paroquial
-              </p>
-              <p className="relative mt-1 text-sm text-white/70">Bom Futuro · Belém – PA</p>
+              <RaiosDeLuz className="-z-10" />
+              <CeuEstrelado className="-z-10" />
+
+              {/* Arco interno dourado */}
+              <div className="arch pointer-events-none absolute inset-3 border border-gold-300/35" aria-hidden="true" />
+              <div className="arch pointer-events-none absolute inset-5 border border-gold-300/10" aria-hidden="true" />
+
+              {/* Cruz no topo do arco */}
+              <svg viewBox="0 0 24 32" className="absolute left-1/2 top-7 h-7 w-5 -translate-x-1/2 text-gold-300/80" aria-hidden="true">
+                <path d="M10.5 0h3v9h8v3h-8v20h-3V12h-8V9h8z" fill="currentColor" />
+              </svg>
+
+              {/* Brasão com auréola, flutuando suavemente */}
+              <div className="relative mt-4 w-[76%] [animation:brasao-flutua_7s_ease-in-out_infinite]">
+                <Aureola className="left-1/2 top-1/2 h-[118%] w-[118%] -translate-x-1/2 -translate-y-1/2" />
+                <img
+                  src="/images/brasao-paroquia.webp"
+                  alt="Brasão da Paróquia Santa Luzia do Bom Futuro"
+                  width={640}
+                  height={640}
+                  loading="lazy"
+                  className="relative w-full drop-shadow-[0_18px_30px_rgba(0,0,0,0.4)]"
+                />
+              </div>
+
+              {/* Legenda com ornamento */}
+              <div className="relative mt-6 w-full max-w-[250px]">
+                <div className="ornament text-gold-300/80">
+                  <svg viewBox="0 0 24 24" className="h-3 w-3 shrink-0" aria-hidden="true">
+                    <path d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0Z" fill="currentColor" />
+                  </svg>
+                </div>
+                <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.26em] text-gold-300">
+                  Brasão paroquial
+                </p>
+                <p className="mt-1.5 font-display text-lg italic text-white/80">Bom Futuro · Belém – PA</p>
+              </div>
+            </div>
+
+            {/* Selo de fundação */}
+            <div className="absolute -bottom-5 -right-3 flex h-24 w-24 flex-col items-center justify-center rounded-full border-[5px] border-ivory bg-gold-400 text-center text-pine-900 shadow-lift sm:-right-6 sm:h-28 sm:w-28">
+              <span className="text-[8px] font-bold uppercase tracking-[0.18em]">Desde</span>
+              <span className="numeral text-3xl font-bold leading-none sm:text-[2rem]">{site.fundacao}</span>
+              <span className="mt-0.5 text-[8px] font-bold uppercase tracking-[0.18em]">Belém · PA</span>
             </div>
           </div>
         </div>
@@ -412,12 +461,16 @@ export default function Paroquia() {
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-pine-950 via-pine-950/70 to-transparent px-6 pb-8 pt-24 text-center">
                 <p className="font-display text-3xl italic text-white">Santa Luzia</p>
                 <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-300">
-                  Virgem e mártir · Siracusa, 283 – 304
+                  Virgem e mártir
+                  <span className="mt-1 block text-[10px] font-medium tracking-[0.2em] text-gold-300/80">
+                    Siracusa, 283 – 304
+                  </span>
                 </p>
               </div>
             </div>
 
-            <div className="absolute -bottom-6 -left-2 flex h-28 w-28 flex-col items-center justify-center rounded-full border-[5px] border-ivory bg-gold-400 text-center text-pine-900 shadow-lift sm:-left-8 sm:h-32 sm:w-32">
+            {/* No celular fica no canto superior (vazio pela curva do arco) para não cobrir a legenda */}
+            <div className="absolute -left-2 -top-4 flex h-24 w-24 flex-col items-center justify-center rounded-full border-[5px] border-ivory bg-gold-400 text-center text-pine-900 shadow-lift sm:-bottom-6 sm:-left-8 sm:top-auto sm:h-32 sm:w-32">
               <span className="text-[9px] font-bold uppercase tracking-[0.16em]">Memória</span>
               <span className="numeral text-4xl font-bold leading-none">13</span>
               <span className="text-[10px] font-bold uppercase tracking-[0.18em]">Dezembro</span>

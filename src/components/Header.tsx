@@ -71,7 +71,11 @@ export default function Header() {
   const compacto = scrolled
 
   return (
-    <div ref={wrapperRef} className="on-dark sticky top-0 z-[100]">
+    <div
+      ref={wrapperRef}
+      className="on-dark sticky top-0 z-[100]"
+      style={{ '--tema-header': cores.fundo } as React.CSSProperties}
+    >
       <Helmet>
         <meta name="theme-color" content={cores.fundo} />
       </Helmet>
@@ -104,7 +108,7 @@ export default function Header() {
           <Link
             to="/"
             onClick={() => setOpen(false)}
-            className="group flex min-w-0 items-center gap-3 rounded-lg lg:gap-5"
+            className="group flex min-w-0 items-center gap-3 rounded-lg lg:gap-5 xl:shrink-0"
             aria-label={`${site.nome} — página inicial`}
           >
             <span
@@ -125,10 +129,10 @@ export default function Header() {
               <span className="block truncate font-display text-[1.95rem] font-semibold tracking-tight text-white transition-colors duration-300 group-hover:text-gold-200 lg:text-[2.1rem]">
                 Santa Luzia
               </span>
-              <span className="mt-0.5 block truncate pt-px text-[10px] leading-[1.45] font-semibold uppercase tracking-[0.08em] text-white/85 min-[400px]:text-[10.5px] min-[400px]:tracking-[0.14em] lg:text-[10px] lg:tracking-[0.22em]">
+              <span className="mt-0.5 block truncate pt-px pr-1 text-[10px] leading-[1.45] font-semibold uppercase tracking-[0.08em] text-white/85 min-[400px]:text-[10.5px] min-[400px]:tracking-[0.14em] lg:text-[10px] lg:tracking-[0.18em] xl:overflow-visible">
                 Paróquia do Bom Futuro
               </span>
-              <span className="block truncate text-[10px] leading-[1.45] font-medium uppercase tracking-[0.08em] text-gold-300/90 min-[400px]:tracking-[0.14em] lg:text-[9px] lg:tracking-[0.22em]">
+              <span className="block truncate pr-1 text-[10px] leading-[1.45] font-medium uppercase tracking-[0.08em] text-gold-300/90 min-[400px]:tracking-[0.14em] lg:text-[9px] lg:tracking-[0.2em] xl:overflow-visible">
                 {site.arquidiocese}
               </span>
             </span>
@@ -168,7 +172,11 @@ export default function Header() {
           {/* Ações desktop */}
           <div className="hidden shrink-0 items-center gap-4 xl:flex">
             <SocialLinks size="sm" className="hidden 2xl:flex" />
-            <Link to="/doacoes" className="btn btn-sm btn-ghost-gold">
+            <Link
+              to="/doacoes"
+              className="btn btn-sm btn-contribua"
+              style={{ '--contribua-tema': cores.fundo } as React.CSSProperties}
+            >
               <Heart size={15} aria-hidden="true" />
               Contribua
             </Link>

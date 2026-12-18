@@ -30,7 +30,10 @@ type SocialLinksProps = {
   tabIndex?: number
 }
 
-/** Conjunto de links das redes sociais oficiais. */
+/**
+ * Conjunto de links das redes sociais oficiais. No hover, usa a cor do tema do header
+ * (variável --tema-header, definida no Header) e, fora dele, o verde da paróquia.
+ */
 export function SocialLinks({
   variant = 'light',
   size = 'md',
@@ -40,8 +43,8 @@ export function SocialLinks({
   const dimensao = size === 'sm' ? 'h-9 w-9' : 'h-11 w-11'
   const estilo =
     variant === 'light'
-      ? 'border-white/20 text-white/90 hover:border-gold-400 hover:bg-gold-400 hover:text-pine-900'
-      : 'border-pine-800/15 text-pine-800 hover:border-pine-800 hover:bg-pine-800 hover:text-gold-300'
+      ? 'border-white/20 text-white/90 hover:border-gold-400 hover:bg-gold-400 hover:text-[var(--tema-header,var(--color-pine-900))]'
+      : 'border-pine-800/15 text-pine-800 hover:border-[var(--tema-header,var(--color-pine-800))] hover:bg-[var(--tema-header,var(--color-pine-800))] hover:text-gold-300'
 
   return (
     <ul className={`flex items-center gap-2 ${className}`}>
