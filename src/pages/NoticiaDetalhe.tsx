@@ -204,7 +204,7 @@ export default function NoticiaDetalhe() {
                 <img
                   src={noticia.imagem_capa}
                   alt={noticia.titulo}
-                  className="aspect-[16/9] w-full rounded-2xl object-cover shadow-deep"
+                  className="mx-auto block h-auto max-h-[85vh] w-auto max-w-full rounded-2xl shadow-deep"
                   fetchPriority="high"
                 />
               </figure>
